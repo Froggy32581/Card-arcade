@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101525">
+  <title>Card Arcade</title>
+  <style>
+    :root{--bg:#0a0d16;--panel:#121827;--panel2:#192135;--soft:#222d45;--text:#f5f7ff;--muted:#9aa7c1;--line:#2b3752;--brand:#8b5cf6;--brand2:#22d3ee;--good:#34d399;--bad:#fb7185;--warn:#fbbf24;--shadow:0 18px 50px rgba(0,0,0,.32);--radius:22px;--safe-bottom:env(safe-area-inset-bottom,0px);font-family:Inter,ui-rounded,"SF Pro Rounded","Segoe UI",system-ui,sans-serif;color-scheme:dark}
+    [data-theme="light"]{--bg:#eef2fa;--panel:#fff;--panel2:#f7f9fe;--soft:#e9eef9;--text:#172033;--muted:#66738d;--line:#d9e1f0;--shadow:0 18px 40px rgba(45,59,92,.14);color-scheme:light}
+    *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text)}body{overflow-x:hidden}button,input,textarea,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}a{color:inherit}.hidden{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}.ambient:before,.ambient:after{content:"";position:absolute;border-radius:999px;filter:blur(80px);opacity:.18}.ambient:before{width:380px;height:380px;background:var(--brand);top:-120px;right:-100px}.ambient:after{width:330px;height:330px;background:var(--brand2);bottom:5%;left:-130px}
+    .btn{border:0;border-radius:14px;padding:12px 16px;background:var(--soft);color:var(--text);font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;transition:.18s transform,.18s background,.18s opacity}.btn:hover{transform:translateY(-1px)}.btn:active{transform:scale(.98)}.btn.primary{background:linear-gradient(135deg,var(--brand),#6d5dfc);color:#fff}.btn.cyan{background:linear-gradient(135deg,#0891b2,var(--brand2));color:#07131a}.btn.good{background:var(--good);color:#07251c}.btn.danger{background:var(--bad);color:#320812}.btn.ghost{background:transparent;border:1px solid var(--line)}.btn.small{padding:8px 11px;min-height:36px;border-radius:11px;font-size:.88rem}.btn.icon{width:44px;padding:0}.btn.wide{width:100%}
+    .field{display:grid;gap:7px}.field label{font-size:.82rem;font-weight:800;color:var(--muted)}input,textarea,select{width:100%;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:13px;padding:12px 13px;outline:none}textarea{resize:vertical;min-height:90px}input:focus,textarea:focus,select:focus,button:focus-visible{box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 30%,transparent);border-color:var(--brand)}.form-grid{display:grid;gap:13px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:12px}.check{display:flex;align-items:center;gap:9px;font-weight:700}.check input{width:18px;height:18px}
+    .auth-shell{min-height:100dvh;display:grid;place-items:center;padding:24px}.auth-card{width:min(100%,440px);background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:30px;padding:26px;box-shadow:var(--shadow);backdrop-filter:blur(18px)}.logo{display:flex;align-items:center;gap:12px;font-weight:950;letter-spacing:-.04em;font-size:1.35rem}.logo-mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,var(--brand),var(--brand2));display:grid;place-items:center;color:white;box-shadow:0 10px 30px color-mix(in srgb,var(--brand) 35%,transparent);transform:rotate(-4deg)}.auth-hero{padding:24px 0 18px}.auth-hero h1{font-size:2rem;line-height:1.02;margin:0 0 10px;letter-spacing:-.055em}.muted{color:var(--muted)}.tabs{display:flex;padding:4px;background:var(--soft);border-radius:14px;margin-bottom:18px}.tabs button{flex:1;border:0;background:transparent;color:var(--muted);padding:10px;border-radius:11px;font-weight:800}.tabs button.active{background:var(--panel);color:var(--text);box-shadow:0 4px 14px rgba(0,0,0,.12)}
+    .setup-card{max-width:640px}.codebox{background:#080b12;color:#c6d0e8;border-radius:14px;padding:14px;overflow:auto;font:12px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre}
+    #appShell{min-height:100dvh}.sidebar{display:none}.topbar{position:sticky;top:0;z-index:20;height:68px;display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(20px);border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.top-actions{display:flex;gap:9px;align-items:center}.coin-pill,.status-pill{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 11px;font-weight:900}.online-dot{width:8px;height:8px;border-radius:50%;background:var(--good)}.online-dot.off{background:var(--bad)}.avatar{width:40px;height:40px;border-radius:13px;object-fit:cover;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;font-weight:950;color:white;overflow:hidden}.avatar img{width:100%;height:100%;object-fit:cover}.page{padding:18px 16px calc(92px + var(--safe-bottom));max-width:1250px;margin:auto}.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:3px 0 18px}.page-head h1{margin:0;font-size:1.75rem;letter-spacing:-.045em}.page-head p{margin:5px 0 0;color:var(--muted)}
+    .bottom-nav{position:fixed;left:10px;right:10px;bottom:calc(10px + var(--safe-bottom));height:70px;z-index:30;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(20px);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:6px}.nav-btn{border:0;background:transparent;color:var(--muted);border-radius:16px;font-size:.7rem;font-weight:850;display:grid;place-items:center;gap:2px}.nav-btn .ico{font-size:1.25rem}.nav-btn.active{color:var(--text);background:var(--soft)}.badge{min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--bad);color:white;font-size:.68rem;display:inline-grid;place-items:center}
+    .drawer{position:fixed;inset:0;z-index:45;pointer-events:none}.drawer.open{pointer-events:auto}.drawer-back{position:absolute;inset:0;background:rgba(0,0,0,.5);opacity:0;transition:.2s}.drawer.open .drawer-back{opacity:1}.drawer-panel{position:absolute;right:0;top:0;bottom:0;width:min(88vw,360px);background:var(--panel);padding:20px;transform:translateX(105%);transition:.24s;box-shadow:var(--shadow);overflow:auto}.drawer.open .drawer-panel{transform:none}.drawer-links{display:grid;gap:8px;margin-top:24px}.drawer-link{border:0;background:var(--panel2);color:var(--text);padding:15px;border-radius:14px;text-align:left;font-weight:850;display:flex;justify-content:space-between}
+    .grid{display:grid;gap:14px}.cards-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:17px;box-shadow:0 10px 28px rgba(0,0,0,.08)}.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px}.stat b{display:block;font-size:1.4rem;letter-spacing:-.04em}.stat span{font-size:.78rem;color:var(--muted);font-weight:750}.hero-panel{overflow:hidden;position:relative;background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 30%,var(--panel)),var(--panel));min-height:175px}.hero-panel:after{content:"◆";font-size:180px;position:absolute;right:-25px;bottom:-70px;opacity:.09;transform:rotate(20deg)}.hero-panel h2{font-size:1.7rem;margin:0 0 8px;letter-spacing:-.045em}.quick-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+    .empty{padding:42px 20px;text-align:center;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted);background:color-mix(in srgb,var(--panel) 55%,transparent)}.empty .big{font-size:2.5rem;margin-bottom:8px}.empty h3{color:var(--text);margin:0 0 7px}.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:14px}.toolbar .field{flex:1;min-width:140px}.toolbar input,.toolbar select{padding:10px 11px}
+    .collect-card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:19px;overflow:hidden;transition:.18s transform,.18s box-shadow;min-width:0}.collect-card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.card-art{aspect-ratio:3/4;background:linear-gradient(145deg,var(--panel2),var(--soft));position:relative;display:grid;place-items:center;overflow:hidden}.card-art img{width:100%;height:100%;object-fit:cover}.card-art .no-art{font-size:2.5rem;opacity:.22}.rarity-line{height:4px;background:var(--rarity,#7c8aa5);box-shadow:0 0 var(--glow,0px) var(--rarity,#7c8aa5)}.card-info{padding:11px}.card-info h3{font-size:.94rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.card-meta{display:flex;justify-content:space-between;gap:6px;color:var(--muted);font-size:.72rem;font-weight:750}.qty{position:absolute;right:8px;top:8px;background:rgba(5,8,14,.78);color:#fff;border-radius:999px;padding:5px 8px;font-size:.72rem;font-weight:900;backdrop-filter:blur(10px)}.flag{position:absolute;left:8px;top:8px;background:rgba(5,8,14,.78);color:#fff;border-radius:9px;padding:5px 7px;font-size:.7rem}.pack-card{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden}.pack-art{aspect-ratio:16/10;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--brand) 55%,transparent),transparent 35%),linear-gradient(145deg,var(--panel2),var(--soft));display:grid;place-items:center;overflow:hidden}.pack-art img{width:100%;height:100%;object-fit:cover}.pack-art .no-art{font-size:3rem}.pack-body{padding:16px}.pack-body h3{margin:0 0 7px}.price{font-weight:950;color:var(--warn)}
+    .list{display:grid;gap:10px}.list-row{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px}.thumb{width:58px;height:72px;border-radius:11px;background:var(--soft);object-fit:cover;display:grid;place-items:center;flex:0 0 auto;overflow:hidden}.thumb img{width:100%;height:100%;object-fit:cover}.grow{flex:1;min-width:0}.grow h3{font-size:.95rem;margin:0 0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.grow p{margin:0;color:var(--muted);font-size:.78rem}.row-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.countdown{font-variant-numeric:tabular-nums;font-weight:850;color:var(--warn)}
+    .game-grid{grid-template-columns:1fr}.game-card{min-height:185px;position:relative;overflow:hidden}.game-card h2{margin:0 0 7px}.game-card .game-icon{font-size:5rem;position:absolute;right:12px;bottom:-12px;opacity:.18}.game-card:nth-child(1){background:linear-gradient(145deg,color-mix(in srgb,#f59e0b 22%,var(--panel)),var(--panel))}.game-card:nth-child(2){background:linear-gradient(145deg,color-mix(in srgb,#22c55e 20%,var(--panel)),var(--panel))}.game-card:nth-child(3){background:linear-gradient(145deg,color-mix(in srgb,#06b6d4 20%,var(--panel)),var(--panel))}
+    .modal-wrap{position:fixed;inset:0;z-index:60;display:grid;place-items:end center;padding:0;pointer-events:none}.modal-wrap.open{pointer-events:auto}.modal-back{position:absolute;inset:0;background:rgba(0,0,0,.62);opacity:0;transition:.2s}.modal-wrap.open .modal-back{opacity:1}.modal{position:relative;width:100%;max-height:92dvh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:28px 28px 0 0;padding:20px;transform:translateY(105%);transition:.24s;box-shadow:var(--shadow)}.modal-wrap.open .modal{transform:none}.modal-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}.modal-head h2{margin:0;font-size:1.25rem}.modal-close{border:0;background:var(--soft);color:var(--text);width:40px;height:40px;border-radius:12px}.modal-foot{display:flex;gap:9px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}.modal.large{max-width:900px}.modal.medium{max-width:620px}
+    .toast-stack{position:fixed;right:14px;left:14px;bottom:calc(92px + var(--safe-bottom));z-index:100;display:grid;gap:8px;pointer-events:none}.toast{margin-left:auto;background:var(--panel);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;padding:12px 14px;max-width:420px;animation:toastin .22s both}.toast.good{border-color:color-mix(in srgb,var(--good) 60%,var(--line))}.toast.bad{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}@keyframes toastin{from{opacity:0;transform:translateY(12px)}}
+    .spinner{width:20px;height:20px;border:3px solid color-mix(in srgb,currentColor 25%,transparent);border-top-color:currentColor;border-radius:50%;animation:spin .75s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.loading-screen{position:fixed;inset:0;z-index:120;background:var(--bg);display:grid;place-items:center}.loading-box{text-align:center}.loading-box .logo-mark{margin:auto auto 15px;animation:float 1.4s ease-in-out infinite}@keyframes float{50%{transform:translateY(-8px) rotate(4deg)}}
+    .pack-reveal{position:fixed;inset:0;z-index:110;background:radial-gradient(circle at center,#202a48,#070911 70%);display:grid;place-items:center;padding:20px}.reveal-stage{text-align:center;width:min(100%,430px)}.reveal-card{width:min(72vw,280px);aspect-ratio:3/4;margin:auto;perspective:1200px}.reveal-inner{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:revealflip .85s both}.reveal-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:24px;overflow:hidden;border:3px solid var(--rarity,#7c8aa5);box-shadow:0 0 var(--reveal-glow,35px) color-mix(in srgb,var(--rarity) 70%,transparent)}.reveal-back{background:linear-gradient(145deg,#171e34,#0b0e18);display:grid;place-items:center;font-size:4rem}.reveal-front{transform:rotateY(180deg);background:#111827}.reveal-front img{width:100%;height:78%;object-fit:cover}.reveal-name{height:22%;display:grid;place-items:center;padding:10px;font-weight:950}.reveal-actions{margin-top:20px;display:flex;justify-content:center;gap:10px}@keyframes revealflip{0%{transform:rotateY(0) scale(.75);opacity:0}45%{transform:rotateY(0) scale(1.05);opacity:1}100%{transform:rotateY(180deg) scale(1)}}
+    .game-modal{background:#080c16;color:white}.game-hud{display:flex;justify-content:space-between;gap:8px;margin-bottom:10px}.hud-pill{background:#151c2d;border:1px solid #29344c;border-radius:12px;padding:8px 10px;font-weight:900}.tap-arena{height:min(62vh,480px);background:radial-gradient(circle at center,#18223b,#0a0e18);border:1px solid #29344c;border-radius:20px;position:relative;overflow:hidden;touch-action:manipulation}.tap-target{position:absolute;width:62px;height:62px;border:0;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff4b2,#f59e0b 42%,#b45309);box-shadow:0 0 25px rgba(245,158,11,.65);font-size:1.6rem}.memory-board{display:grid;gap:8px;max-width:520px;margin:auto}.memory-tile{aspect-ratio:1;border:0;border-radius:13px;background:#202a41;color:transparent;font-size:1.7rem;transform-style:preserve-3d;transition:.22s}.memory-tile.open,.memory-tile.matched{background:#f3f5ff;color:#111827;transform:rotateY(180deg)}.memory-tile.matched{outline:3px solid #34d399}.drop-canvas{width:100%;max-height:62vh;background:linear-gradient(#0a1630,#07101e);border:1px solid #29344c;border-radius:20px;touch-action:none}.countdown-big{font-size:5rem;font-weight:950;text-align:center;padding:80px 20px}.result-box{text-align:center;padding:25px}.result-box .score-big{font-size:3.2rem;font-weight:950;letter-spacing:-.06em}
+    .rarity-editor{display:grid;grid-template-columns:50px 1.4fr 90px 75px 70px auto;gap:7px;align-items:end;padding:10px;border-bottom:1px solid var(--line)}.rarity-editor input{padding:9px}.admin-tabs{display:flex;gap:7px;overflow:auto;padding-bottom:8px;margin-bottom:12px}.admin-tabs .btn{white-space:nowrap}.mini-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}.select-card{display:flex;gap:8px;align-items:center;padding:9px;border:1px solid var(--line);border-radius:12px}.select-card input{width:18px}.profile-hero{text-align:center}.profile-avatar{width:104px;height:104px;border-radius:30px;margin:auto;background:linear-gradient(135deg,var(--brand),var(--brand2));overflow:hidden;display:grid;place-items:center;font-size:2rem;font-weight:950}.profile-avatar img{width:100%;height:100%;object-fit:cover}.profile-hero h2{margin:12px 0 3px}.profile-hero p{margin:0;color:var(--muted)}.showcase{display:flex;gap:8px;overflow:auto;padding:5px}.showcase .thumb{width:82px;height:108px}
+    @media(min-width:700px){.cards-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.game-grid{grid-template-columns:repeat(3,1fr)}.stat-grid{grid-template-columns:repeat(4,1fr)}.modal-wrap{place-items:center;padding:24px}.modal{border-radius:28px;max-width:560px;transform:translateY(30px) scale(.97);opacity:0}.modal-wrap.open .modal{transform:none;opacity:1}.toast-stack{left:auto;bottom:20px}.two-col-md{display:grid;grid-template-columns:1fr 1fr;gap:14px}}
+    @media(min-width:980px){#appShell{display:grid;grid-template-columns:240px 1fr}.sidebar{display:flex;position:sticky;top:0;height:100dvh;padding:18px 14px;background:var(--panel);border-right:1px solid var(--line);flex-direction:column}.side-nav{display:grid;gap:5px;margin-top:24px}.side-link{border:0;background:transparent;color:var(--muted);border-radius:13px;padding:11px 12px;display:flex;align-items:center;gap:11px;font-weight:850;text-align:left}.side-link.active{background:var(--soft);color:var(--text)}.side-user{margin-top:auto}.topbar{padding:10px 24px}.page{padding:24px 28px 40px}.bottom-nav{display:none}.cards-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.drawer{display:none}}
+    @media(min-width:1250px){.cards-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+    @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}}
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="ambient"></div>
+  <div id="loading" class="loading-screen"><div class="loading-box"><div class="logo-mark">◆</div><b>Loading Card Arcade…</b></div></div>
+
+  <section id="setupScreen" class="auth-shell hidden">
+    <div class="auth-card setup-card">
+      <div class="logo"><div class="logo-mark">◆</div>Card Arcade</div>
+      <div class="auth-hero"><h1>Connect your Firebase project</h1><p class="muted">The game is ready, but the Firebase configuration in <b>index.html</b> still contains setup labels.</p></div>
+      <div class="codebox">const firebaseConfig = {
+  apiKey: "PASTE_YOUR_API_KEY",
+  authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+  projectId: "PASTE_YOUR_PROJECT_ID",
+  storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+  messagingSenderId: "PASTE_YOUR_SENDER_ID",
+  appId: "PASTE_YOUR_APP_ID"
+};</div>
+      <p class="muted">Open this file in a text editor, replace those six values with the web-app configuration from Firebase, save it and refresh.</p>
+    </div>
+  </section>
+
+  <section id="authScreen" class="auth-shell hidden">
+    <div class="auth-card">
+      <div class="logo"><div class="logo-mark">◆</div>Card Arcade</div>
+      <div class="auth-hero"><h1>Collect the impossible.</h1><p class="muted">Open packs, trade with friends and build a collection nobody else has.</p></div>
+      <div class="tabs" id="authTabs"><button class="active" data-auth-tab="login">Log in</button><button data-auth-tab="register">Create account</button><button data-auth-tab="recover">Recover</button></div>
+      <form id="loginForm" class="form-grid">
+        <div class="field"><label for="loginUsername">Username</label><input id="loginUsername" name="username" autocomplete="username" required maxlength="24"></div>
+        <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" name="password" type="password" autocomplete="current-password" required minlength="6"></div>
+        <button class="btn primary wide" type="submit">Log in</button>
+      </form>
+      <form id="registerForm" class="form-grid hidden">
+        <div class="field"><label>Username</label><input name="username" autocomplete="username" required minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+"></div>
+        <div class="field"><label>Display name</label><input name="displayName" required maxlength="40"></div>
+        <div class="field"><label>Recovery email</label><input name="email" type="email" autocomplete="email" required></div>
+        <div class="field"><label>Password</label><input name="password" type="password" autocomplete="new-password" required minlength="8"></div>
+        <button class="btn primary wide" type="submit">Create account</button>
+        <small class="muted">Your email is used by Firebase Authentication for account recovery. Other players cannot see it.</small>
+      </form>
+      <form id="recoverForm" class="form-grid hidden">
+        <div class="field"><label>Recovery email</label><input name="email" type="email" autocomplete="email" required></div>
+        <button class="btn primary wide" type="submit">Send reset email</button>
+      </form>
+    </div>
+  </section>
+
+  <div id="appShell" class="hidden">
+    <aside class="sidebar">
+      <div class="logo"><div class="logo-mark">◆</div>Card Arcade</div>
+      <nav class="side-nav" id="sideNav"></nav>
+      <div class="side-user panel" id="sideUser"></div>
+    </aside>
+    <div>
+      <header class="topbar">
+        <div class="logo"><div class="logo-mark" style="width:38px;height:38px">◆</div><span id="mobileTitle">Home</span></div>
+        <div class="top-actions">
+          <div class="status-pill" title="Connection status"><span id="onlineDot" class="online-dot"></span><span id="onlineText" class="sr-only">Online</span></div>
+          <div class="coin-pill">🪙 <span id="coinCount">0</span></div>
+          <button class="avatar" data-action="route" data-route="profile" id="topAvatar" aria-label="Open profile">?</button>
+        </div>
+      </header>
+      <main id="view" class="page"></main>
+    </div>
+  </div>
+
+  <nav id="bottomNav" class="bottom-nav hidden"></nav>
+  <div id="drawer" class="drawer"><div class="drawer-back" data-action="close-drawer"></div><div class="drawer-panel"><div class="modal-head"><div class="logo"><div class="logo-mark">◆</div>More</div><button class="modal-close" data-action="close-drawer">✕</button></div><div id="drawerLinks" class="drawer-links"></div></div></div>
+  <div id="modalWrap" class="modal-wrap"><div class="modal-back" data-action="close-modal"></div><div id="modal" class="modal"></div></div>
+  <div id="toastStack" class="toast-stack"></div>
+  <div id="packReveal" class="pack-reveal hidden"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js";
+    import { getAuth, setPersistence, browserLocalPersistence, onAuthStateChanged, createUserWithEmailAndPassword, signInWithCustomToken, signOut, sendPasswordResetEmail, deleteUser } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js";
+    import { getFirestore, collection, collectionGroup, doc, query, where, orderBy, limit, onSnapshot, getDocs, getDoc, updateDoc, setDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-functions.js";
+    import { getStorage, ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/12.17.0/firebase-storage.js";
+
+    // FIREBASE CONFIGURATION — replace these six values with your Firebase web app configuration.
+    const firebaseConfig = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_YOUR_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    const $ = (selector, root = document) => root.querySelector(selector);
+    const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
+    const esc = (value = "") => String(value).replace(/[&<>'"]/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
+    const safeUrl = (value = "") => /^https:\/\//i.test(value) ? esc(value) : "";
+    const uuid = () => crypto.randomUUID();
+    const configured = !Object.values(firebaseConfig).some((value) => String(value).startsWith("PASTE_YOUR_"));
+    const fmt = (n) => new Intl.NumberFormat().format(Number(n || 0));
+    const timeAgo = (timestamp) => {
+      if (!timestamp?.toMillis) return "just now";
+      const seconds = Math.max(1, Math.floor((Date.now() - timestamp.toMillis()) / 1000));
+      if (seconds < 60) return `${seconds}s ago`;
+      if (seconds < 3600) return `${Math.floor(seconds / 60)}m ago`;
+      if (seconds < 86400) return `${Math.floor(seconds / 3600)}h ago`;
+      return `${Math.floor(seconds / 86400)}d ago`;
+    };
+    const dateText = (timestamp) => timestamp?.toDate ? timestamp.toDate().toLocaleString() : "—";
+
+    const state = {
+      route: "home", user: null, profile: null, admin: false, cards: new Map(), rarities: new Map(), packs: [], inventory: [], listings: [], auctions: [], trades: [], friendships: [], friendRequests: [], blocks: [], notifications: [], announcements: [], publicProfiles: new Map(), adminLogs: [], gameSettings: { marketFeeRate:0.05, dailyGameCap:300, maxGameReward:75, scorePerCoin:100, dailyLoginReward:50 }, unsubs: [], activeGameCleanup: null, adminTab: "cards", filters: { collectionSearch: "", rarity: "all", sort: "newest", marketSearch: "", auctionSearch: "" }
+    };
+
+    const routes = [
+      ["home","⌂","Home"],["packs","▣","Packs"],["collection","◆","Collection"],["market","◈","Marketplace"],["auctions","⚖","Auctions"],["trade","⇄","Trade"],["games","★","Minigames"],["friends","♟","Friends"],["notifications","●","Notifications"],["profile","☺","Profile"],["settings","⚙","Settings"]
+    ];
+    let app, auth, db, functions, storage;
+    let registrationInProgress = false;
+
+    function toast(message, type = "") {
+      const el = document.createElement("div");
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      $("#toastStack").append(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+    function setButtonBusy(button, busy, label = "Working…") {
+      if (!button) return;
+      if (busy) { button.dataset.old = button.innerHTML; button.disabled = true; button.innerHTML = `<span class="spinner"></span>${esc(label)}`; }
+      else { button.disabled = false; if (button.dataset.old) button.innerHTML = button.dataset.old; }
+    }
+    function friendlyError(error) {
+      const code = error?.code || "";
+      const message = error?.message || "Something went wrong.";
+      const clean = message.replace(/^Firebase:\s*/i, "").replace(/\s*\([^)]*\)\.?$/, "");
+      const map = {
+        "auth/email-already-in-use":"That recovery email is already attached to an account.",
+        "auth/invalid-email":"Enter a valid email address.",
+        "auth/weak-password":"Choose a stronger password.",
+        "auth/invalid-credential":"Incorrect username or password.",
+        "functions/unauthenticated":"Please log in again.",
+        "functions/permission-denied":"You do not have permission to do that.",
+        "functions/failed-precondition":clean,
+        "functions/already-exists":clean,
+        "functions/not-found":clean,
+        "functions/invalid-argument":clean
+      };
+      return map[code] || clean;
+    }
+    async function call(name, data = {}) {
+      const result = await httpsCallable(functions, name)(data);
+      return result.data;
+    }
+    function showLoading(show = true) { $("#loading").classList.toggle("hidden", !show); }
+    function openModal(html, size = "medium") {
+      const modal = $("#modal");
+      modal.className = `modal ${size}`;
+      modal.innerHTML = html;
+      $("#modalWrap").classList.add("open");
+    }
+    function closeModal() {
+      if (state.activeGameCleanup) { state.activeGameCleanup(); state.activeGameCleanup = null; }
+      $("#modalWrap").classList.remove("open");
+      setTimeout(() => { if (!$("#modalWrap").classList.contains("open")) $("#modal").innerHTML = ""; }, 240);
+    }
+    function modalHead(title) { return `<div class="modal-head"><h2>${esc(title)}</h2><button class="modal-close" data-action="close-modal" aria-label="Close">✕</button></div>`; }
+    function empty(icon, title, body, action = "") { return `<div class="empty"><div class="big">${icon}</div><h3>${esc(title)}</h3><p>${esc(body)}</p>${action}</div>`; }
+    function rarity(rank) { return state.rarities.get(String(rank)) || { name:`Rarity ${rank || 1}`, colour:"#7c8aa5", textColour:"#fff", glow:0, icon:"◆", rank:Number(rank || 1) }; }
+    function cardForItem(item) { const live = item ? state.cards.get(item.cardId) : null; return live || (item?.cardSnapshot ? { id:item.cardId, ...item.cardSnapshot } : null); }
+    function art(url, cls = "card-art") { const src = safeUrl(url); return `<div class="${cls}">${src ? `<img src="${src}" alt="">` : `<span class="no-art">◆</span>`}</div>`; }
+    function profileAvatar(profile, cls = "avatar") { const src = safeUrl(profile?.avatarUrl); const initial = esc((profile?.displayName || profile?.username || "?").slice(0,1).toUpperCase()); return `<span class="${cls}">${src ? `<img src="${src}" alt="">` : initial}</span>`; }
+
+    function cardTile(item, card, action = "card-detail") {
+      if (!card) return "";
+      const r = rarity(card.rarityRank);
+      return `<button class="collect-card" data-action="${action}" data-item-id="${esc(item?.itemId || "")}" data-card-id="${esc(card.id)}" style="--rarity:${esc(r.colour)};--glow:${Number(r.glow || 0)}px;text-align:left;color:inherit;padding:0">
+        ${art(card.imageUrl)}<div class="rarity-line"></div>
+        ${item?.reservation ? `<span class="flag">Reserved</span>` : item?.locked ? `<span class="flag">🔒</span>` : item?.favourite ? `<span class="flag">♥</span>` : ""}
+        ${item ? `<span class="qty">#${fmt(item.serialNumber || 0)}</span>` : ""}
+        <div class="card-info"><h3>${esc(card.name)}</h3><div class="card-meta"><span>${esc(r.icon)} ${esc(r.name)}</span><span>${esc(card.series || card.category || "")}</span></div></div>
+      </button>`;
+    }
+    function pageHead(title, subtitle = "", action = "") { return `<div class="page-head"><div><h1>${esc(title)}</h1>${subtitle ? `<p>${esc(subtitle)}</p>` : ""}</div>${action}</div>`; }
+
+    function renderNavigation() {
+      const main = ["home","packs","collection","market"];
+      const bottom = [...main,"more"];
+      $("#bottomNav").innerHTML = bottom.map((id) => {
+        if (id === "more") return `<button class="nav-btn" data-action="open-drawer"><span class="ico">☰</span><span>More</span>${state.notifications.filter(n=>!n.read).length ? `<span class="badge">${state.notifications.filter(n=>!n.read).length}</span>` : ""}</button>`;
+        const route = routes.find(r=>r[0]===id);
+        return `<button class="nav-btn ${state.route===id?"active":""}" data-action="route" data-route="${id}"><span class="ico">${route[1]}</span><span>${route[2]}</span></button>`;
+      }).join("");
+      const allRoutes = state.admin ? [...routes,["admin","♛","Admin"]] : routes;
+      $("#sideNav").innerHTML = allRoutes.map(([id,icon,label]) => `<button class="side-link ${state.route===id?"active":""}" data-action="route" data-route="${id}"><span>${icon}</span>${label}${id==="notifications"&&state.notifications.some(n=>!n.read)?`<span class="badge">${state.notifications.filter(n=>!n.read).length}</span>`:""}</button>`).join("");
+      const drawerRoutes = allRoutes.filter(r=>!["home","packs","collection","market"].includes(r[0]));
+      $("#drawerLinks").innerHTML = drawerRoutes.map(([id,icon,label]) => `<button class="drawer-link" data-action="route" data-route="${id}"><span>${icon} ${label}</span>${id==="notifications"&&state.notifications.some(n=>!n.read)?`<span class="badge">${state.notifications.filter(n=>!n.read).length}</span>`:"›"}</button>`).join("");
+    }
+    function updateChrome() {
+      if (!state.profile) return;
+      const coins = Number(state.profile.coins || 0);
+      const reserved = Number(state.profile.reservedCoins || 0);
+      $("#coinCount").textContent = reserved ? `${fmt(coins-reserved)} free` : fmt(coins);
+      $("#mobileTitle").textContent = (state.route === "admin" ? "Admin" : routes.find(r=>r[0]===state.route)?.[2]) || "Card Arcade";
+      const avatar = $("#topAvatar");
+      avatar.innerHTML = safeUrl(state.profile.avatarUrl) ? `<img src="${safeUrl(state.profile.avatarUrl)}" alt="">` : esc((state.profile.displayName || state.profile.username || "?").slice(0,1).toUpperCase());
+      $("#sideUser").innerHTML = `<b>${esc(state.profile.displayName)}</b><div class="muted">@${esc(state.profile.username)}</div><div style="margin-top:8px">🪙 ${fmt(coins)}${reserved?` · ${fmt(reserved)} reserved`:""}</div>`;
+      document.body.dataset.theme = state.profile.theme === "light" ? "light" : "dark";
+      renderNavigation();
+    }
+
+    function render() {
+      if (!state.user || !state.profile) return;
+      updateChrome();
+      const renderers = { home:renderHome,packs:renderPacks,collection:renderCollection,market:renderMarket,auctions:renderAuctions,trade:renderTrades,games:renderGames,friends:renderFriends,notifications:renderNotifications,profile:renderProfile,settings:renderSettings,admin:renderAdmin };
+      if (state.route === "admin" && !state.admin) state.route = "home";
+      $("#view").innerHTML = (renderers[state.route] || renderHome)();
+      $("#mobileTitle").textContent = state.route === "admin" ? "Admin" : routes.find(r=>r[0]===state.route)?.[2] || "Home";
+    }
+
+    function renderHome() {
+      const available = Number(state.profile.coins || 0) - Number(state.profile.reservedCoins || 0);
+      const announcement = state.announcements[0];
+      return `${pageHead(`Hello, ${state.profile.displayName || state.profile.username}`,"Your collection is waiting.")}
+        ${announcement ? `<div class="panel" style="margin-bottom:14px;border-color:color-mix(in srgb,var(--brand) 60%,var(--line))"><b>📣 ${esc(announcement.title)}</b><p class="muted" style="margin-bottom:0">${esc(announcement.body)}</p></div>`:""}
+        <section class="panel hero-panel"><h2>Build something rare.</h2><p class="muted">Play games to earn coins, open packs and trade cards securely with friends.</p><div class="quick-actions"><button class="btn primary" data-action="route" data-route="packs">Open packs</button><button class="btn ghost" data-action="route" data-route="games">Earn coins</button><button class="btn ghost" data-action="claim-daily">Daily reward</button></div></section>
+        <div class="stat-grid" style="margin-top:14px"><div class="stat"><b>${fmt(state.inventory.length)}</b><span>Cards owned</span></div><div class="stat"><b>${fmt(available)}</b><span>Available coins</span></div><div class="stat"><b>${fmt(state.profile.friendCount)}</b><span>Friends</span></div><div class="stat"><b>${fmt(state.notifications.filter(n=>!n.read).length)}</b><span>Unread alerts</span></div></div>
+        <div style="margin-top:22px">${pageHead("Recent cards","Newest additions to your collection",state.inventory.length?`<button class="btn small ghost" data-action="route" data-route="collection">See all</button>`:"")}${state.inventory.length?`<div class="grid cards-grid">${state.inventory.slice(0,5).map(item=>cardTile(item,cardForItem(item))).join("")}</div>`:empty("◇","Your collection is empty","Play a minigame to earn coins, then open your first administrator-created pack.",`<button class="btn primary" data-action="route" data-route="games">Play minigames</button>`)}</div>`;
+    }
+
+    function renderPacks() {
+      return `${pageHead("Packs","Every result is chosen and saved securely before the reveal.")}${state.packs.length ? `<div class="grid cards-grid">${state.packs.map(pack=>`<article class="pack-card">${art(pack.imageUrl,"pack-art")}<div class="pack-body"><h3>${esc(pack.name)}</h3><p class="muted">${esc(pack.description || `${pack.count} cards`)}</p><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span class="price">🪙 ${fmt(pack.price)}</span><button class="btn primary small" data-action="open-pack" data-pack-id="${esc(pack.id)}">Open pack</button></div></div></article>`).join("")}</div>` : empty("▣","No packs have been published","An administrator needs to create cards and publish the first pack.")}`;
+    }
+
+    function filteredInventory() {
+      let items = state.inventory.map(item=>({item,card:cardForItem(item)})).filter(x=>x.card);
+      const search = state.filters.collectionSearch.toLowerCase();
+      if (search) items = items.filter(({card})=>`${card.name} ${card.category} ${card.series}`.toLowerCase().includes(search));
+      if (state.filters.rarity !== "all") items = items.filter(({card})=>String(card.rarityRank)===state.filters.rarity);
+      const sort = state.filters.sort;
+      items.sort((a,b)=> sort==="name" ? a.card.name.localeCompare(b.card.name) : sort==="rarity" ? Number(b.card.rarityRank)-Number(a.card.rarityRank) : sort==="value" ? Number(b.card.estimatedValue||0)-Number(a.card.estimatedValue||0) : sort==="oldest" ? (a.item.acquiredAt?.toMillis?.()||0)-(b.item.acquiredAt?.toMillis?.()||0) : (b.item.acquiredAt?.toMillis?.()||0)-(a.item.acquiredAt?.toMillis?.()||0));
+      return items;
+    }
+    function renderCollection() {
+      const items = filteredInventory();
+      return `${pageHead("Collection",`${state.inventory.length} owned card${state.inventory.length===1?"":"s"}`)}<div class="toolbar"><div class="field"><input id="collectionSearch" value="${esc(state.filters.collectionSearch)}" placeholder="Search cards…"></div><div class="field"><select id="collectionRarity"><option value="all">All rarities</option>${[...state.rarities.values()].sort((a,b)=>a.rank-b.rank).map(r=>`<option value="${r.rank}" ${state.filters.rarity===String(r.rank)?"selected":""}>${esc(r.name)}</option>`).join("")}</select></div><div class="field"><select id="collectionSort"><option value="newest">Newest</option><option value="oldest" ${state.filters.sort==="oldest"?"selected":""}>Oldest</option><option value="name" ${state.filters.sort==="name"?"selected":""}>Name</option><option value="rarity" ${state.filters.sort==="rarity"?"selected":""}>Rarity</option><option value="value" ${state.filters.sort==="value"?"selected":""}>Value</option></select></div></div>${items.length?`<div class="grid cards-grid">${items.map(({item,card})=>cardTile(item,card)).join("")}</div>`:empty("◇","No matching cards",state.inventory.length?"Try a different search or filter.":"Your cards will appear here after you open a pack, buy one or complete a trade.")}`;
+    }
+
+    function renderMarket() {
+      let listings = state.listings;
+      const s = state.filters.marketSearch.toLowerCase();
+      if (s) listings = listings.filter(x=>`${x.cardName} ${x.sellerUsername}`.toLowerCase().includes(s));
+      return `${pageHead("Marketplace","Buy fixed-price cards from other players.")}<div class="toolbar"><div class="field"><input id="marketSearch" value="${esc(state.filters.marketSearch)}" placeholder="Search listings…"></div></div>${listings.length?`<div class="list">${listings.map(l=>`<article class="list-row"><div class="thumb">${safeUrl(l.imageUrl)?`<img src="${safeUrl(l.imageUrl)}" alt="">`:"◆"}</div><div class="grow"><h3>${esc(l.cardName)}</h3><p>@${esc(l.sellerUsername)} · ${esc(rarity(l.rarityRank).name)} · ${timeAgo(l.createdAt)}</p><b class="price">🪙 ${fmt(l.price)}</b></div><div class="row-actions">${l.sellerUid===state.user.uid?`<button class="btn small danger" data-action="cancel-listing" data-listing-id="${l.id}">Cancel</button>`:`<button class="btn small primary" data-action="buy-listing" data-listing-id="${l.id}">Buy</button>`}</div></article>`).join("")}</div>`:empty("◈","The marketplace is empty","List an unlocked card from your collection, or check again later.",state.inventory.length?`<button class="btn primary" data-action="route" data-route="collection">Choose a card</button>`:"")}`;
+    }
+
+    function auctionRemaining(a) { const ms=(a.endsAt?.toMillis?.()||0)-Date.now(); if(ms<=0)return "Ending…"; const h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000),s=Math.floor(ms%60000/1000); return h?`${h}h ${m}m`:`${m}m ${s}s`; }
+    function renderAuctions() {
+      let auctions=state.auctions; const s=state.filters.auctionSearch.toLowerCase(); if(s)auctions=auctions.filter(x=>`${x.cardName} ${x.sellerUsername}`.toLowerCase().includes(s));
+      return `${pageHead("Auctions","Bids use available coins and are finalised on the server.")}<div class="toolbar"><div class="field"><input id="auctionSearch" value="${esc(state.filters.auctionSearch)}" placeholder="Search auctions…"></div></div>${auctions.length?`<div class="list">${auctions.map(a=>`<article class="list-row"><div class="thumb">${safeUrl(a.imageUrl)?`<img src="${safeUrl(a.imageUrl)}" alt="">`:"◆"}</div><div class="grow"><h3>${esc(a.cardName)}</h3><p>@${esc(a.sellerUsername)} · ${esc(rarity(a.rarityRank).name)}</p><div><b class="price">🪙 ${fmt(a.currentBid||a.startingBid)}</b> <span class="countdown">${auctionRemaining(a)}</span></div></div><div class="row-actions">${a.sellerUid===state.user.uid?`<button class="btn small danger" data-action="cancel-auction" data-auction-id="${a.id}">Cancel</button>`:`<button class="btn small primary" data-action="bid-auction" data-auction-id="${a.id}">Bid</button>`}<button class="btn small ghost" data-action="settle-auction" data-auction-id="${a.id}">Refresh</button></div></article>`).join("")}</div>`:empty("⚖","No auctions are active","Start an auction from an eligible card in your collection.")}`;
+    }
+
+    function renderTrades() {
+      const pending=state.trades.filter(t=>t.status==="pending"), history=state.trades.filter(t=>t.status!=="pending");
+      return `${pageHead("Trades","Cards and offered coins remain reserved until completion or cancellation.",state.friendships.length?`<button class="btn primary" data-action="new-trade">New trade</button>`:"")}<h2>Active</h2>${pending.length?`<div class="list">${pending.map(t=>{const other=t.users.find(id=>id!==state.user.uid);const p=state.publicProfiles.get(other);const my=t.offers?.[state.user.uid]||{};const theirs=t.offers?.[other]||{};return `<article class="list-row">${profileAvatar(p)}<div class="grow"><h3>${esc(p?.displayName||"Friend")}</h3><p>You: ${(my.itemIds||[]).length} cards + ${fmt(my.coins)} coins · Them: ${(theirs.itemIds||[]).length} cards + ${fmt(theirs.coins)} coins</p></div><button class="btn small primary" data-action="trade-detail" data-trade-id="${t.id}">Review</button></article>`}).join("")}</div>`:empty("⇄","No active trades",state.friendships.length?"Create a trade with a friend when you are ready.":"Add a friend before starting a trade.")}<h2 style="margin-top:24px">History</h2>${history.length?`<div class="list">${history.slice(0,20).map(t=>`<div class="list-row"><div class="grow"><h3>${esc(t.status.replaceAll("_"," "))}</h3><p>${dateText(t.completedAt||t.endedAt||t.createdAt)}</p></div></div>`).join("")}</div>`:`<p class="muted">Completed and cancelled trades will appear here.</p>`}`;
+    }
+
+    function renderGames() {
+      return `${pageHead("Minigames","Earn up to 300 reward coins per day across all games.")}<div class="grid game-grid"><article class="panel game-card"><h2>Tap Rush</h2><p class="muted">Hit moving targets, build a multiplier and avoid misses.</p><button class="btn primary" data-action="start-game" data-game="tap">Play</button><span class="game-icon">◎</span></article><article class="panel game-card"><h2>Memory Match</h2><p class="muted">Find every pair with as few moves as possible.</p><button class="btn good" data-action="start-game" data-game="memory">Play</button><span class="game-icon">▦</span></article><article class="panel game-card"><h2>Drop Zone</h2><p class="muted">Catch coins, dodge hazards and survive the speed-up.</p><button class="btn cyan" data-action="start-game" data-game="drop">Play</button><span class="game-icon">⌄</span></article></div>`;
+    }
+
+    function friendIds() { return state.friendships.map(f=>f.users.find(id=>id!==state.user.uid)).filter(Boolean); }
+    function renderFriends() {
+      const incoming=state.friendRequests.filter(r=>r.toUid===state.user.uid&&r.status==="pending");
+      const outgoing=state.friendRequests.filter(r=>r.fromUid===state.user.uid&&r.status==="pending");
+      return `${pageHead("Friends","Find players by their exact username.")}<form id="friendSearchForm" class="panel form-grid" style="margin-bottom:18px"><div class="field"><label>Username</label><div style="display:flex;gap:8px"><input name="username" required maxlength="24" placeholder="exact_username"><button class="btn primary" type="submit">Search</button></div></div><div id="friendSearchResult"></div></form>
+      <h2>Incoming requests</h2>${incoming.length?`<div class="list">${incoming.map(r=>{const p=state.publicProfiles.get(r.fromUid);return `<div class="list-row">${profileAvatar(p)}<div class="grow"><h3>${esc(p?.displayName||"Player")}</h3><p>@${esc(p?.username||"")}</p></div><div class="row-actions"><button class="btn small ghost" data-action="view-profile" data-user-id="${r.fromUid}">Profile</button><button class="btn small good" data-action="respond-friend" data-request-id="${r.id}" data-accept="true">Accept</button><button class="btn small danger" data-action="respond-friend" data-request-id="${r.id}" data-accept="false">Decline</button></div></div>`}).join("")}</div>`:`<p class="muted">No incoming requests.</p>`}
+      <h2 style="margin-top:24px">Sent requests</h2>${outgoing.length?`<div class="list">${outgoing.map(r=>{const p=state.publicProfiles.get(r.toUid);return `<div class="list-row">${profileAvatar(p)}<div class="grow"><h3>${esc(p?.displayName||"Player")}</h3><p>@${esc(p?.username||"")} · waiting</p></div><button class="btn small danger" data-action="cancel-friend-request" data-request-id="${r.id}">Cancel</button></div>`}).join("")}</div>`:`<p class="muted">No sent requests are waiting.</p>`}
+      <h2 style="margin-top:24px">Your friends</h2>${friendIds().length?`<div class="list">${friendIds().map(uid=>{const p=state.publicProfiles.get(uid);return `<div class="list-row">${profileAvatar(p)}<div class="grow"><h3>${esc(p?.displayName||"Player")}</h3><p>@${esc(p?.username||"")} · ${fmt(p?.totalCards)} cards</p></div><div class="row-actions"><button class="btn small ghost" data-action="view-profile" data-user-id="${uid}">Profile</button><button class="btn small primary" data-action="new-trade" data-other-uid="${uid}">Trade</button><button class="btn small danger" data-action="block-user" data-other-uid="${uid}">Block</button><button class="btn small ghost" data-action="remove-friend" data-other-uid="${uid}">Remove</button></div></div>`}).join("")}</div>`:empty("♟","No friends yet","Search for an exact username above and send a request.")}
+      <h2 style="margin-top:24px">Blocked players</h2>${state.blocks.length?`<div class="list">${state.blocks.map(b=>{const p=state.publicProfiles.get(b.blockedUid);return `<div class="list-row">${profileAvatar(p)}<div class="grow"><h3>${esc(p?.displayName||"Player")}</h3><p>@${esc(p?.username||"")}</p></div><button class="btn small ghost" data-action="unblock-user" data-other-uid="${b.blockedUid}">Unblock</button></div>`}).join("")}</div>`:`<p class="muted">No blocked players.</p>`}`;
+    }
+
+    function renderNotifications() {
+      return `${pageHead("Notifications","Marketplace, auction, trade and friend updates.",state.notifications.some(n=>!n.read)?`<button class="btn small ghost" data-action="mark-all-read">Mark all read</button>`:"")}${state.notifications.length?`<div class="list">${state.notifications.map(n=>`<button class="list-row" style="text-align:left;color:inherit;width:100%;${n.read?"opacity:.68":""}" data-action="read-notification" data-notification-id="${n.id}"><div class="avatar">${n.read?"✓":"●"}</div><div class="grow"><h3>${esc(n.title)}</h3><p>${esc(n.body)} · ${timeAgo(n.createdAt)}</p></div></button>`).join("")}</div>`:empty("●","No notifications","Important activity will appear here.")}`;
+    }
+
+    function renderProfile() {
+      const showcase=(state.profile.showcase||[]).map(id=>state.inventory.find(i=>i.itemId===id)).filter(Boolean);
+      return `${pageHead("Profile","Your public collector identity.",`<button class="btn primary" data-action="edit-profile">Edit profile</button>`)}<section class="panel profile-hero"><div class="profile-avatar">${safeUrl(state.profile.avatarUrl)?`<img src="${safeUrl(state.profile.avatarUrl)}" alt="">`:esc((state.profile.displayName||state.profile.username).slice(0,1).toUpperCase())}</div><h2>${esc(state.profile.displayName)}</h2><p>@${esc(state.profile.username)}</p><p style="max-width:560px;margin:14px auto 0">${esc(state.profile.bio||"No biography yet.")}</p><div class="stat-grid" style="margin-top:18px"><div class="stat"><b>${fmt(state.profile.totalCards)}</b><span>Cards</span></div><div class="stat"><b>${fmt(state.profile.friendCount)}</b><span>Friends</span></div><div class="stat"><b>${fmt(state.packs.length)}</b><span>Available packs</span></div><div class="stat"><b>${state.admin?"Admin":"Player"}</b><span>Role</span></div></div></section><h2 style="margin-top:24px">Showcase</h2>${showcase.length?`<div class="showcase">${showcase.map(item=>{const c=cardForItem(item);return `<div class="thumb">${safeUrl(c?.imageUrl)?`<img src="${safeUrl(c.imageUrl)}" alt="">`:"◆"}</div>`}).join("")}</div>`:`<p class="muted">Edit your profile to choose up to six showcase cards.</p>`}`;
+    }
+
+    function renderSettings() {
+      return `${pageHead("Settings","Account, appearance and administrator access.")}<div class="grid two-col-md"><section class="panel"><h2>Appearance</h2><p class="muted">Choose how Card Arcade looks on this account.</p><div class="two-col"><button class="btn ${state.profile.theme!=="light"?"primary":"ghost"}" data-action="set-theme" data-theme="dark">Dark</button><button class="btn ${state.profile.theme==="light"?"primary":"ghost"}" data-action="set-theme" data-theme="light">Light</button></div></section><section class="panel"><h2>Administrator</h2><p class="muted">Administrator rights are verified by a secure Cloud Function and stored as an Authentication custom claim.</p>${state.admin?`<div class="status-pill"><span class="online-dot"></span>Administrator enabled</div>`:`<button class="btn primary" data-action="claim-admin">Enter administrator password</button>`}</section><section class="panel"><h2>Account</h2><p class="muted">Signed in as @${esc(state.profile.username)}.</p><button class="btn danger" data-action="logout">Log out</button></section><section class="panel"><h2>Connection</h2><p class="muted">The app warns you when the browser goes offline. Purchases and trades require a connection.</p><div class="status-pill"><span class="online-dot ${navigator.onLine?"":"off"}"></span>${navigator.onLine?"Online":"Offline"}</div></section></div>`;
+    }
+
+    function renderAdmin() {
+      if (!state.admin) return empty("♛","Administrator access required","Use Settings to claim the administrator role.");
+      const tabs=[["cards","Cards"],["rarities","Rarities"],["packs","Packs"],["economy","Economy"],["moderation","Moderation"],["announcements","Announcements"],["activity","Activity"]];
+      let content="";
+      if(state.adminTab==="cards") content=`<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn primary" data-action="admin-card-form">Create card</button></div>${state.cards.size?`<div class="list">${[...state.cards.values()].sort((a,b)=>a.name.localeCompare(b.name)).map(c=>`<div class="list-row"><div class="thumb">${safeUrl(c.imageUrl)?`<img src="${safeUrl(c.imageUrl)}" alt="">`:"◆"}</div><div class="grow"><h3>${esc(c.name)}</h3><p>${esc(rarity(c.rarityRank).name)} · ${c.published?"Published":"Unpublished"} · ${fmt(c.minted)} minted</p></div><div class="row-actions"><button class="btn small ghost" data-action="admin-card-form" data-card-id="${c.id}">Edit</button><button class="btn small ghost" data-action="admin-duplicate-card" data-card-id="${c.id}">Duplicate</button><button class="btn small danger" data-action="admin-delete-card" data-card-id="${c.id}">Delete</button></div></div>`).join("")}</div>`:empty("◆","No cards yet","Create the first collectible card. No example content has been added.")}`;
+      if(state.adminTab==="rarities") content=`<div class="list">${Array.from({length:15},(_,i)=>{const r=rarity(i+1);return `<div class="list-row" style="border-left:5px solid ${esc(r.colour)}"><div class="avatar" style="background:${esc(r.colour)};color:${esc(r.textColour||"#fff")}">${esc(r.icon)}</div><div class="grow"><h3>#${i+1} ${esc(r.name)}</h3><p>Weight ${Number(r.weight||1)} · glow ${Number(r.glow||0)} · ${esc(r.animation||"shine")}</p></div><button class="btn small primary" data-action="admin-rarity-form" data-rank="${i+1}">Edit</button></div>`}).join("")}</div>`;
+      if(state.adminTab==="packs") content=`<div style="display:flex;justify-content:flex-end;margin-bottom:12px"><button class="btn primary" data-action="admin-pack-form">Create pack</button></div>${state.packs.length?`<div class="list">${state.packs.map(p=>`<div class="list-row"><div class="thumb">${safeUrl(p.imageUrl)?`<img src="${safeUrl(p.imageUrl)}" alt="">`:"▣"}</div><div class="grow"><h3>${esc(p.name)}</h3><p>${fmt(p.price)} coins · ${p.count} cards · ${p.published?"Published":"Unpublished"}</p></div><div class="row-actions"><button class="btn small ghost" data-action="admin-pack-form" data-pack-id="${p.id}">Edit</button><button class="btn small danger" data-action="admin-delete-pack" data-pack-id="${p.id}">Delete</button></div></div>`).join("")}</div>`:empty("▣","No packs yet","Create a pack after adding at least one card.")}`;
+      if(state.adminTab==="economy") content=`<div class="grid two-col-md"><form id="adminSettingsForm" class="panel form-grid"><h2>Economy settings</h2><div class="two-col"><div class="field"><label>Marketplace fee %</label><input name="marketFeePercent" type="number" min="0" max="25" step="0.1" value="${Number(state.gameSettings.marketFeeRate||0)*100}"></div><div class="field"><label>Daily minigame cap</label><input name="dailyGameCap" type="number" min="0" max="5000" value="${Number(state.gameSettings.dailyGameCap||300)}"></div><div class="field"><label>Maximum reward per game</label><input name="maxGameReward" type="number" min="1" max="500" value="${Number(state.gameSettings.maxGameReward||75)}"></div><div class="field"><label>Score needed per coin</label><input name="scorePerCoin" type="number" min="10" max="1000" value="${Number(state.gameSettings.scorePerCoin||100)}"></div><div class="field"><label>Daily login reward</label><input name="dailyLoginReward" type="number" min="0" max="1000" value="${Number(state.gameSettings.dailyLoginReward||50)}"></div></div><button class="btn primary">Save economy settings</button></form><form id="adminCoinsForm" class="panel form-grid"><h2>Adjust coins</h2><div class="field"><label>Exact username</label><input name="username" required></div><div class="field"><label>Amount (negative removes coins)</label><input name="amount" type="number" required></div><button class="btn primary">Apply adjustment</button></form><form id="adminCardAwardForm" class="panel form-grid"><h2>Award card</h2><div class="field"><label>Exact username</label><input name="username" required></div><div class="field"><label>Card</label><select name="cardId" required><option value="">Choose…</option>${[...state.cards.values()].map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div><button class="btn primary">Award card</button></form></div>`;
+      if(state.adminTab==="moderation") content=`<form id="adminModerationForm" class="panel form-grid"><h2>Player moderation</h2><div class="field"><label>Exact username</label><input name="username" required></div><div class="two-col"><button class="btn danger" name="mode" value="suspend">Suspend</button><button class="btn good" name="mode" value="unsuspend">Unsuspend</button></div></form><h2 style="margin-top:24px">Active marketplace</h2>${state.listings.length?`<div class="list">${state.listings.map(l=>`<div class="list-row"><div class="grow"><h3>${esc(l.cardName)}</h3><p>@${esc(l.sellerUsername)} · ${fmt(l.price)} coins</p></div><button class="btn small danger" data-action="cancel-listing" data-listing-id="${l.id}">Cancel listing</button></div>`).join("")}</div>`:`<p class="muted">No active listings.</p>`}<h2 style="margin-top:24px">Active auctions</h2>${state.auctions.length?`<div class="list">${state.auctions.map(a=>`<div class="list-row"><div class="grow"><h3>${esc(a.cardName)}</h3><p>@${esc(a.sellerUsername)} · ${fmt(a.currentBid||a.startingBid)} coins</p></div><button class="btn small danger" data-action="cancel-auction" data-auction-id="${a.id}">Cancel auction</button></div>`).join("")}</div>`:`<p class="muted">No active auctions.</p>`}`;
+      if(state.adminTab==="announcements") content=`<form id="adminAnnouncementForm" class="panel form-grid"><h2>Publish announcement</h2><div class="field"><label>Title</label><input name="title" required maxlength="100"></div><div class="field"><label>Message</label><textarea name="body" required maxlength="1000"></textarea></div><button class="btn primary">Publish</button></form>`;
+      if(state.adminTab==="activity") content=state.adminLogs.length?`<div class="list">${state.adminLogs.map(l=>`<div class="list-row"><div class="grow"><h3>${esc(l.action.replaceAll("_"," "))}</h3><p>Target: ${esc(l.targetId||"—")} · ${timeAgo(l.createdAt)}</p></div></div>`).join("")}</div>`:empty("≡","No administrator activity yet","Administrative changes will be recorded here.");
+      return `${pageHead("Admin control room","Create all game content and manage the economy.",state.rarities.size<15?`<button class="btn primary" data-action="init-rarities">Initialise 15 rarities</button>`:"")}<div class="admin-tabs">${tabs.map(([id,label])=>`<button class="btn small ${state.adminTab===id?"primary":"ghost"}" data-action="admin-tab" data-tab="${id}">${label}</button>`).join("")}</div>${content}`;
+    }
+
+    async function loadProfileCache(uid) {
+      if (!uid || state.publicProfiles.has(uid)) return;
+      try { const snap=await getDoc(doc(db,"publicProfiles",uid)); if(snap.exists()) state.publicProfiles.set(uid,{id:snap.id,...snap.data()}); } catch {}
+    }
+    async function refreshRelatedProfiles() {
+      const ids=new Set([...friendIds(),...state.friendRequests.flatMap(r=>[r.fromUid,r.toUid]),...state.trades.flatMap(t=>t.users||[]),...state.blocks.map(b=>b.blockedUid)]); ids.delete(state.user?.uid);
+      await Promise.all([...ids].map(loadProfileCache));
+      if(["friends","trade"].includes(state.route)) render();
+    }
+
+    function clearListeners() { state.unsubs.forEach(fn=>{try{fn()}catch{}}); state.unsubs=[]; }
+    function listen(q, handler, label) {
+      const unsub=onSnapshot(q,(snap)=>handler(snap.docs.map(d=>({id:d.id,...d.data()}))),error=>{console.error(label,error);toast(`${label} could not update: ${friendlyError(error)}`,"bad")}); state.unsubs.push(unsub);
+    }
+    async function startListeners() {
+      clearListeners();
+      const uid=state.user.uid;
+      state.unsubs.push(onSnapshot(doc(db,"users",uid),snap=>{if(!snap.exists())return;state.profile={id:snap.id,...snap.data()};if(state.profile.suspended){toast("This account is suspended.","bad");signOut(auth);return;}render();}));
+      listen(query(collection(db,"rarities"),orderBy("rank")),rows=>{state.rarities=new Map(rows.map(x=>[x.id,x]));render();},"Rarities");
+      const cardQ=state.admin?query(collection(db,"cards"),orderBy("name")):query(collection(db,"cards"),where("published","==",true),orderBy("name"));
+      listen(cardQ,rows=>{state.cards=new Map(rows.map(x=>[x.id,x]));render();},"Cards");
+      const packQ=state.admin?query(collection(db,"packs"),orderBy("createdAt","desc")):query(collection(db,"packs"),where("published","==",true),orderBy("createdAt","desc"));
+      listen(packQ,rows=>{state.packs=rows;render();},"Packs");
+      listen(query(collection(db,"users",uid,"inventory"),orderBy("acquiredAt","desc")),rows=>{state.inventory=rows;render();},"Collection");
+      listen(query(collection(db,"listings"),where("status","==","active"),orderBy("createdAt","desc"),limit(100)),rows=>{state.listings=rows;render();},"Marketplace");
+      listen(query(collection(db,"auctions"),where("status","==","active"),orderBy("endsAt","asc"),limit(100)),rows=>{state.auctions=rows;render();},"Auctions");
+      listen(query(collection(db,"trades"),where("users","array-contains",uid),orderBy("createdAt","desc"),limit(50)),rows=>{state.trades=rows;refreshRelatedProfiles();render();},"Trades");
+      listen(query(collection(db,"friendships"),where("users","array-contains",uid)),rows=>{state.friendships=rows;refreshRelatedProfiles();render();},"Friends");
+      listen(query(collection(db,"blocks"),where("ownerUid","==",uid)),rows=>{state.blocks=rows;refreshRelatedProfiles();if(state.route==="friends")render();},"Blocked users");
+      let incomingRequests=[]; let outgoingRequests=[];
+      const syncRequests=()=>{state.friendRequests=[...incomingRequests,...outgoingRequests];refreshRelatedProfiles();render();};
+      listen(query(collection(db,"friendRequests"),where("toUid","==",uid),where("status","==","pending"),orderBy("createdAt","desc")),rows=>{incomingRequests=rows;syncRequests();},"Friend requests");
+      listen(query(collection(db,"friendRequests"),where("fromUid","==",uid),where("status","==","pending"),orderBy("createdAt","desc")),rows=>{outgoingRequests=rows;syncRequests();},"Sent requests");
+      listen(query(collection(db,"users",uid,"notifications"),orderBy("createdAt","desc"),limit(100)),rows=>{state.notifications=rows;renderNavigation();if(state.route==="notifications")render();},"Notifications");
+      listen(query(collection(db,"announcements"),where("active","==",true),orderBy("createdAt","desc"),limit(5)),rows=>{state.announcements=rows;render();},"Announcements");
+      state.unsubs.push(onSnapshot(doc(db,"gameSettings","global"),snap=>{if(snap.exists())state.gameSettings={...state.gameSettings,...snap.data()};if(state.route==="admin"&&state.adminTab==="economy")render();}));
+      if(state.admin) listen(query(collection(db,"adminLogs"),orderBy("createdAt","desc"),limit(100)),rows=>{state.adminLogs=rows;if(state.route==="admin"&&state.adminTab==="activity")render();},"Admin logs");
+    }
+
+    async function profileByUsername(username) {
+      const q=query(collection(db,"publicProfiles"),where("username","==",String(username).trim().toLowerCase()),limit(1));
+      const snap=await getDocs(q); if(snap.empty)return null; const d=snap.docs[0]; const p={id:d.id,...d.data()};state.publicProfiles.set(d.id,p);return p;
+    }
+    async function uploadImage(file, folder) {
+      if (!file) return "";
+      if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) throw new Error("Use a JPG, PNG, WebP or GIF image.");
+      if (file.size > 5*1024*1024) throw new Error("Images must be under 5 MB.");
+      const path=`${folder}/${state.user.uid}/${uuid()}-${file.name.replace(/[^a-z0-9_.-]/gi,"_")}`;
+      const target=ref(storage,path); await uploadBytes(target,file,{contentType:file.type}); return getDownloadURL(target);
+    }
+
+    function openCardDetail(itemId, cardId) {
+      const item=state.inventory.find(i=>i.itemId===itemId); const card=item?cardForItem(item):state.cards.get(cardId); if(!card)return;
+      const r=rarity(card.rarityRank);
+      openModal(`${modalHead(card.name)}<div class="two-col-md"><div class="collect-card" style="--rarity:${esc(r.colour)};--glow:${Number(r.glow||0)}px">${art(card.imageUrl)}<div class="rarity-line"></div><div class="card-info"><h3>${esc(card.name)}</h3><div class="card-meta"><span>${esc(r.icon)} ${esc(r.name)}</span><span>${item?`#${fmt(item.serialNumber)}`:""}</span></div></div></div><div><p>${esc(card.description||"No description.")}</p><div class="list"><div class="list-row"><div class="grow"><b>Series</b><p>${esc(card.series||"—")}</p></div></div><div class="list-row"><div class="grow"><b>Category</b><p>${esc(card.category||"—")}</p></div></div><div class="list-row"><div class="grow"><b>Estimated value</b><p>🪙 ${fmt(card.estimatedValue)}</p></div></div></div></div></div>${item?`<div class="modal-foot"><button class="btn ghost" data-action="toggle-favourite" data-item-id="${item.itemId}">${item.favourite?"Unfavourite":"Favourite"}</button><button class="btn ghost" data-action="toggle-lock" data-item-id="${item.itemId}">${item.locked?"Unlock":"Lock"}</button>${!item.locked&&!item.reservation&&card.sellable!==false?`<button class="btn primary" data-action="sell-card" data-item-id="${item.itemId}">Sell</button>`:""}${!item.locked&&!item.reservation&&card.auctionable!==false?`<button class="btn primary" data-action="auction-card" data-item-id="${item.itemId}">Auction</button>`:""}</div>`:""}`,"large");
+    }
+
+    function openSell(itemId) { openModal(`${modalHead("List card for sale")}<form id="sellForm" class="form-grid"><input type="hidden" name="itemId" value="${esc(itemId)}"><div class="field"><label>Price in coins</label><input name="price" type="number" min="1" required></div><button class="btn primary">Create listing</button></form>`); }
+    function openAuction(itemId) { openModal(`${modalHead("Start auction")}<form id="auctionForm" class="form-grid"><input type="hidden" name="itemId" value="${esc(itemId)}"><div class="field"><label>Starting bid</label><input name="startingBid" type="number" min="1" required></div><div class="field"><label>Duration</label><select name="durationHours"><option value="1">1 hour</option><option value="6">6 hours</option><option value="24" selected>24 hours</option><option value="72">3 days</option><option value="168">7 days</option></select></div><button class="btn primary">Start auction</button></form>`); }
+    function openBid(auctionId) { const a=state.auctions.find(x=>x.id===auctionId);if(!a)return;const min=a.currentBid?Number(a.currentBid)+Number(a.minimumIncrement):a.startingBid;openModal(`${modalHead("Place bid")}<p><b>${esc(a.cardName)}</b></p><form id="bidForm" class="form-grid"><input type="hidden" name="auctionId" value="${esc(auctionId)}"><div class="field"><label>Bid amount · minimum ${fmt(min)}</label><input name="amount" type="number" min="${min}" value="${min}" required></div><button class="btn primary">Place secure bid</button></form>`); }
+
+    async function revealPack(result) {
+      const overlay=$("#packReveal"); let index=0, stopped=false;
+      const show=()=>{const c=result.cards[index];const r=rarity(c.rarityRank);overlay.innerHTML=`<div class="reveal-stage"><p class="muted">${esc(result.packName)} · ${index+1} of ${result.cards.length}</p><div class="reveal-card" style="--rarity:${esc(r.colour)};--reveal-glow:${Math.max(24,Number(r.glow||0)+28)}px"><div class="reveal-inner"><div class="reveal-face reveal-back">◆</div><div class="reveal-face reveal-front">${safeUrl(c.imageUrl)?`<img src="${safeUrl(c.imageUrl)}" alt="">`:`<div style="height:78%;display:grid;place-items:center;font-size:4rem">◆</div>`}<div class="reveal-name">${esc(c.name)}<br><small style="color:${esc(r.colour)}">${esc(r.icon)} ${esc(r.name)}</small></div></div></div></div><div class="reveal-actions"><button class="btn ghost" id="skipReveal">Skip</button><button class="btn primary" id="nextReveal">${index===result.cards.length-1?"Finish":"Next card"}</button></div></div>`;$("#skipReveal").onclick=()=>finish();$("#nextReveal").onclick=()=>{if(index<result.cards.length-1){index++;show()}else finish()};};
+      const finish=()=>{if(stopped)return;stopped=true;overlay.classList.add("hidden");overlay.innerHTML="";toast(`${result.cards.length} cards added to your collection.`,"good");state.route="collection";render();};
+      overlay.classList.remove("hidden");show();
+    }
+
+    function openTrade(tradeId = "", otherUid = "") {
+      const trade=tradeId?state.trades.find(t=>t.id===tradeId):null;
+      const friendOptions=friendIds().map(uid=>`<option value="${uid}" ${uid===otherUid?"selected":""}>${esc(state.publicProfiles.get(uid)?.displayName||state.publicProfiles.get(uid)?.username||uid)}</option>`).join("");
+      const myOffer=trade?.offers?.[state.user.uid]||{itemIds:[],coins:0};
+      const other=trade?.users.find(id=>id!==state.user.uid); const their=trade?.offers?.[other]||{itemIds:[],coins:0};
+      openModal(`${modalHead(trade?"Review trade":"New trade")}<form id="tradeForm" class="form-grid"><input type="hidden" name="tradeId" value="${esc(tradeId)}">${trade?`<p>Trading with <b>${esc(state.publicProfiles.get(other)?.displayName||"Friend")}</b></p>`:`<div class="field"><label>Friend</label><select name="otherUid" required><option value="">Choose…</option>${friendOptions}</select></div>`}<div class="field"><label>Your coin offer</label><input name="coins" type="number" min="0" value="${Number(myOffer.coins||0)}"></div><div class="field"><label>Your cards</label><div class="mini-grid">${state.inventory.map(item=>{const c=cardForItem(item);const selected=(myOffer.itemIds||[]).includes(item.itemId);const available=!item.reservation||item.reservation.id===tradeId;return `<label class="select-card" style="${available?"":"opacity:.45"}"><input type="checkbox" name="itemIds" value="${item.itemId}" ${selected?"checked":""} ${available?"":"disabled"}><span>${esc(c?.name||"Unknown card")}</span></label>`}).join("")}</div></div>${trade?`<div class="panel"><b>Their offer</b><p>${their.itemIds.length} card${their.itemIds.length===1?"":"s"} and 🪙 ${fmt(their.coins)}</p><p class="muted">Your confirmation: ${trade.confirmations?.[state.user.uid]?"Confirmed":"Not confirmed"} · Their confirmation: ${trade.confirmations?.[other]?"Confirmed":"Not confirmed"}</p></div>`:""}<div class="modal-foot">${trade?`<button type="button" class="btn danger" data-action="cancel-trade" data-trade-id="${trade.id}">Cancel</button><button type="button" class="btn good" data-action="confirm-trade" data-trade-id="${trade.id}">Confirm final trade</button>`:""}<button class="btn primary">${trade?"Update my offer":"Send trade"}</button></div></form>`,"large");
+    }
+
+    function openProfileEdit() {
+      const selected=new Set(state.profile.showcase||[]);
+      openModal(`${modalHead("Edit profile")}<form id="profileForm" class="form-grid"><div class="field"><label>Display name</label><input name="displayName" value="${esc(state.profile.displayName)}" maxlength="40" required></div><div class="field"><label>Biography</label><textarea name="bio" maxlength="300">${esc(state.profile.bio||"")}</textarea></div><div class="field"><label>Profile image</label><input name="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div><div class="field"><label>Showcase cards · choose up to six</label><div class="mini-grid">${state.inventory.map(item=>`<label class="select-card"><input type="checkbox" name="showcase" value="${item.itemId}" ${selected.has(item.itemId)?"checked":""}><span>${esc(cardForItem(item)?.name||"Card")}</span></label>`).join("")}</div></div><button class="btn primary">Save profile</button></form>`,"large");
+    }
+
+    function openAdminRarity(rank) {
+      const r=rarity(rank);
+      openModal(`${modalHead(`Edit rarity ${rank}`)}<form id="adminRarityForm" class="form-grid"><input type="hidden" name="rank" value="${rank}"><div class="two-col"><div class="field"><label>Name</label><input name="name" value="${esc(r.name)}" required></div><div class="field"><label>Icon</label><input name="icon" value="${esc(r.icon||"◆")}" maxlength="8"></div><div class="field"><label>Main colour</label><input name="colour" type="color" value="${esc(r.colour||"#7c8aa5")}"></div><div class="field"><label>Text colour</label><input name="textColour" type="color" value="${esc(r.textColour||"#ffffff")}"></div><div class="field"><label>Border style</label><select name="border"><option value="solid" ${r.border==="solid"?"selected":""}>Solid</option><option value="double" ${r.border==="double"?"selected":""}>Double</option><option value="dashed" ${r.border==="dashed"?"selected":""}>Dashed</option><option value="ridge" ${r.border==="ridge"?"selected":""}>Ridge</option></select></div><div class="field"><label>Glow strength</label><input name="glow" type="number" min="0" max="40" value="${Number(r.glow||0)}"></div><div class="field"><label>Reveal animation</label><select name="animation"><option value="shine" ${r.animation==="shine"?"selected":""}>Shine</option><option value="pulse" ${r.animation==="pulse"?"selected":""}>Pulse</option><option value="spark" ${r.animation==="spark"?"selected":""}>Spark</option><option value="none" ${r.animation==="none"?"selected":""}>None</option></select></div><div class="field"><label>Pack weight</label><input name="weight" type="number" min="0.0001" step="0.1" value="${Number(r.weight||1)}"></div><div class="field"><label>Background effect</label><select name="backgroundEffect"><option value="none" ${r.backgroundEffect==="none"?"selected":""}>None</option><option value="gradient" ${r.backgroundEffect==="gradient"?"selected":""}>Gradient</option><option value="stars" ${r.backgroundEffect==="stars"?"selected":""}>Stars</option><option value="holographic" ${r.backgroundEffect==="holographic"?"selected":""}>Holographic</option></select></div></div><button class="btn primary">Save rarity</button></form>`,"large");
+    }
+
+    function openAdminCard(cardId="", duplicate=false) {
+      const c=state.cards.get(cardId)||{};
+      openModal(`${modalHead(duplicate?"Duplicate card":cardId?"Edit card":"Create card")}<form id="adminCardForm" class="form-grid"><input type="hidden" name="id" value="${duplicate?"":esc(cardId)}"><div class="two-col"><div class="field"><label>Name</label><input name="name" value="${esc(duplicate?`${c.name||""} Copy`:c.name||"")}" required maxlength="80"></div><div class="field"><label>Rarity</label><select name="rarityRank">${Array.from({length:15},(_,i)=>`<option value="${i+1}" ${Number(c.rarityRank||1)===i+1?"selected":""}>${esc(rarity(i+1).name)}</option>`).join("")}</select></div></div><div class="field"><label>Image upload</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" name="imageUrl" value="${esc(c.imageUrl||"")}"></div><div class="field"><label>Description</label><textarea name="description" maxlength="1200">${esc(c.description||"")}</textarea></div><div class="two-col"><div class="field"><label>Category</label><input name="category" value="${esc(c.category||"")}"></div><div class="field"><label>Series</label><input name="series" value="${esc(c.series||"")}"></div><div class="field"><label>Card number</label><input name="cardNumber" value="${esc(c.cardNumber||"")}"></div><div class="field"><label>Release date</label><input name="releaseDate" type="date" value="${esc(c.releaseDate||"")}"></div><div class="field"><label>Supply limit · 0 unlimited</label><input name="supplyLimit" type="number" min="0" value="${Number(c.supplyLimit||0)}"></div><div class="field"><label>Estimated value</label><input name="estimatedValue" type="number" min="0" value="${Number(c.estimatedValue||0)}"></div></div><div class="field"><label>Tags · comma separated</label><input name="tags" value="${esc((c.tags||[]).join(", "))}"></div><div class="field"><label>Optional statistics · JSON object</label><textarea name="statsJson" placeholder='{"power": 10}'>${esc(Object.keys(c.stats||{}).length?JSON.stringify(c.stats,null,2):"")}</textarea></div><div class="two-col"><label class="check"><input name="published" type="checkbox" ${c.published?"checked":""}>Published</label><label class="check"><input name="tradable" type="checkbox" ${c.tradable!==false?"checked":""}>Tradable</label><label class="check"><input name="sellable" type="checkbox" ${c.sellable!==false?"checked":""}>Sellable</label><label class="check"><input name="auctionable" type="checkbox" ${c.auctionable!==false?"checked":""}>Auctionable</label></div><button class="btn primary">Save card</button></form>`,"large");
+    }
+
+    function openAdminPack(packId="") {
+      const p=state.packs.find(x=>x.id===packId)||{}; const selected=new Set(p.cardIds||[]);
+      openModal(`${modalHead(packId?"Edit pack":"Create pack")}<form id="adminPackForm" class="form-grid"><input type="hidden" name="id" value="${esc(packId)}"><div class="field"><label>Name</label><input name="name" value="${esc(p.name||"")}" required></div><div class="field"><label>Image upload</label><input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif"><input type="hidden" name="imageUrl" value="${esc(p.imageUrl||"")}"></div><div class="field"><label>Description</label><textarea name="description">${esc(p.description||"")}</textarea></div><div class="two-col"><div class="field"><label>Price</label><input name="price" type="number" min="0" value="${Number(p.price??100)}"></div><div class="field"><label>Cards per pack</label><input name="count" type="number" min="1" max="20" value="${Number(p.count||3)}"></div><div class="field"><label>Guaranteed minimum rarity</label><select name="minGuaranteedRank"><option value="0">None</option>${Array.from({length:15},(_,i)=>`<option value="${i+1}" ${Number(p.minGuaranteedRank||0)===i+1?"selected":""}>${esc(rarity(i+1).name)}</option>`).join("")}</select></div><div class="field"><label>Purchase limit · 0 none</label><input name="purchaseLimit" type="number" min="0" value="${Number(p.purchaseLimit||0)}"></div></div><label class="check"><input name="published" type="checkbox" ${p.published?"checked":""}>Published</label><div class="field"><label>Per-pack rarity weights</label><div class="mini-grid">${Array.from({length:15},(_,i)=>{const rank=i+1;const value=Number(p.rarityWeights?.[String(rank)]??rarity(rank).weight??1);return `<div class="field"><label>${esc(rarity(rank).name)}</label><input name="rarityWeight_${rank}" type="number" min="0.0001" step="0.1" value="${value}"></div>`}).join("")}</div></div><div class="field"><label>Eligible cards</label><div class="mini-grid">${[...state.cards.values()].map(c=>`<label class="select-card"><input type="checkbox" name="cardIds" value="${c.id}" ${selected.has(c.id)?"checked":""}><span>${esc(c.name)}</span></label>`).join("")}</div></div><button class="btn primary">Save pack</button></form>`,"large");
+    }
+
+    async function startGame(game) {
+      if(game==="memory") { openModal(`${modalHead("Memory Match")}<p>Choose a difficulty.</p><div class="grid"><button class="btn good" data-action="memory-difficulty" data-difficulty="easy">Easy · 8 pairs</button><button class="btn good" data-action="memory-difficulty" data-difficulty="medium">Medium · 12 pairs</button><button class="btn good" data-action="memory-difficulty" data-difficulty="hard">Hard · 18 pairs</button></div>`,"medium"); return; }
+      game==="tap"?runTapGame():runDropGame();
+    }
+    async function claimGame(sessionId,score,stats) { try { const r=await call("claimGameReward",{sessionId,score,stats});toast(r.reward?`You earned ${r.reward} coins. ${r.dailyRemaining} remain today.`:"Daily reward limit reached.",r.reward?"good":""); } catch(e){toast(friendlyError(e),"bad");} }
+    async function runTapGame() {
+      try {
+        const session=await call("startGameSession",{game:"tap"}); let cleanup=()=>{};
+        openModal(`${modalHead("Tap Rush")}<div id="tapGame"><div class="countdown-big">3</div></div>`,"large");
+        let alive=true,timer=null,spawnTimer=null,score=0,hits=0,misses=0,streak=0,mult=1,remaining=session.durationSeconds;
+        cleanup=()=>{alive=false;clearInterval(timer);clearTimeout(spawnTimer)};state.activeGameCleanup=cleanup;
+        const game=$("#tapGame"); for(let n=3;n>0;n--){if(!alive)return;game.innerHTML=`<div class="countdown-big">${n}</div>`;await new Promise(r=>setTimeout(r,650));}
+        if(!alive)return;game.innerHTML=`<div class="game-hud"><span class="hud-pill">Score <b id="tapScore">0</b></span><span class="hud-pill">×<b id="tapMult">1</b></span><span class="hud-pill"><b id="tapTime">${remaining}</b>s</span></div><div id="tapArena" class="tap-arena"></div>`;
+        const arena=$("#tapArena"); const spawn=()=>{if(!alive)return;arena.innerHTML="";const b=document.createElement("button");b.className="tap-target";b.textContent="🪙";const size=62;b.style.left=`${Math.random()*Math.max(1,arena.clientWidth-size)}px`;b.style.top=`${Math.random()*Math.max(1,arena.clientHeight-size)}px`;b.onclick=(e)=>{e.stopPropagation();hits++;streak++;mult=Math.min(8,1+Math.floor(streak/5));score+=100*mult;$("#tapScore").textContent=score;$("#tapMult").textContent=mult;spawn()};arena.append(b);spawnTimer=setTimeout(()=>{if(!alive)return;misses++;streak=0;mult=1;score=Math.max(0,score-40);$("#tapScore").textContent=score;$("#tapMult").textContent=mult;spawn()},Math.max(260,850-hits*8));};arena.onclick=()=>{misses++;streak=0;mult=1;score=Math.max(0,score-25);$("#tapScore").textContent=score;$("#tapMult").textContent=mult};spawn();timer=setInterval(async()=>{remaining--;$("#tapTime").textContent=remaining;if(remaining<=0){cleanup();game.innerHTML=`<div class="result-box"><div class="score-big">${fmt(score)}</div><p>${hits} hits · ${misses} misses</p><button class="btn primary" data-action="close-modal">Done</button></div>`;await claimGame(session.sessionId,score,{hits,misses});}},1000);
+      } catch(e){toast(friendlyError(e),"bad");closeModal();}
+    }
+    async function runMemoryGame(difficulty) {
+      try {
+        const session=await call("startGameSession",{game:"memory",difficulty});const pairs={easy:8,medium:12,hard:18}[difficulty];const icons=["◆","●","▲","■","★","☀","☂","♣","♥","☯","☕","⚡","♫","✿","☾","☁","⌘","☘"].slice(0,pairs);const deck=[...icons,...icons].sort(()=>Math.random()-.5);let open=[],matched=0,moves=0,combo=0,score=0,locked=false,remaining=session.durationSeconds,alive=true,timer;
+        openModal(`${modalHead("Memory Match")}<div class="game-hud"><span class="hud-pill">Score <b id="memScore">0</b></span><span class="hud-pill">Moves <b id="memMoves">0</b></span><span class="hud-pill"><b id="memTime">${remaining}</b>s</span></div><div id="memoryBoard" class="memory-board" style="grid-template-columns:repeat(${difficulty==="easy"?4:6},1fr)">${deck.map((icon,i)=>`<button class="memory-tile" data-index="${i}" data-icon="${esc(icon)}">${esc(icon)}</button>`).join("")}</div>`,"large");
+        state.activeGameCleanup=()=>{alive=false;clearInterval(timer)};
+        $("#memoryBoard").onclick=async e=>{const tile=e.target.closest(".memory-tile");if(!tile||locked||tile.classList.contains("open")||tile.classList.contains("matched"))return;tile.classList.add("open");open.push(tile);if(open.length===2){locked=true;moves++;$("#memMoves").textContent=moves;if(open[0].dataset.icon===open[1].dataset.icon){open.forEach(t=>t.classList.add("matched"));matched++;combo++;score+=500+combo*100+remaining*2;$("#memScore").textContent=score;open=[];locked=false;if(matched===pairs){alive=false;clearInterval(timer);const final=score+remaining*20;$("#memScore").textContent=final;setTimeout(()=>{$("#modal").innerHTML=`${modalHead("Memory complete")}<div class="result-box"><div class="score-big">${fmt(final)}</div><p>${moves} moves · ${remaining}s left</p><button class="btn primary" data-action="close-modal">Done</button></div>`},350);await claimGame(session.sessionId,final,{matches:matched,moves,difficulty});}}else{combo=0;setTimeout(()=>{open.forEach(t=>t.classList.remove("open"));open=[];locked=false},650);}}};
+        timer=setInterval(async()=>{if(!alive)return;remaining--;$("#memTime").textContent=remaining;if(remaining<=0){alive=false;clearInterval(timer);locked=true;$("#modal").innerHTML=`${modalHead("Time up")}<div class="result-box"><div class="score-big">${fmt(score)}</div><p>${matched} of ${pairs} pairs</p><button class="btn primary" data-action="close-modal">Done</button></div>`;await claimGame(session.sessionId,score,{matches:matched,moves,difficulty});}},1000);
+      } catch(e){toast(friendlyError(e),"bad");closeModal();}
+    }
+    async function runDropGame() {
+      try {
+        const session=await call("startGameSession",{game:"drop"});openModal(`${modalHead("Drop Zone")}<div class="game-hud"><span class="hud-pill">Score <b id="dropScore">0</b></span><span class="hud-pill">Lives <b id="dropLives">3</b></span><span class="hud-pill"><b id="dropTime">${session.durationSeconds}</b>s</span></div><canvas id="dropCanvas" class="drop-canvas" width="760" height="520"></canvas>`,"large");
+        const canvas=$("#dropCanvas"),ctx=canvas.getContext("2d");let alive=true,last=performance.now(),remaining=session.durationSeconds,score=0,lives=3,catches=0,streak=0,mult=1,spawn=0,objects=[],left=false,right=false,raf,timer;const player={x:330,y:470,w:100,h:24};
+        const pointer=e=>{const r=canvas.getBoundingClientRect();const x=(e.touches?.[0]?.clientX??e.clientX)-r.left;player.x=Math.max(0,Math.min(canvas.width-player.w,x/r.width*canvas.width-player.w/2))};canvas.addEventListener("pointermove",pointer);canvas.addEventListener("touchmove",pointer,{passive:true});
+        const keydown=e=>{if(["ArrowLeft","a","A"].includes(e.key))left=true;if(["ArrowRight","d","D"].includes(e.key))right=true};const keyup=e=>{if(["ArrowLeft","a","A"].includes(e.key))left=false;if(["ArrowRight","d","D"].includes(e.key))right=false};window.addEventListener("keydown",keydown);window.addEventListener("keyup",keyup);
+        const cleanup=()=>{alive=false;cancelAnimationFrame(raf);clearInterval(timer);window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup)};state.activeGameCleanup=cleanup;
+        const loop=now=>{if(!alive)return;const dt=Math.min(.035,(now-last)/1000);last=now;if(left)player.x-=360*dt;if(right)player.x+=360*dt;player.x=Math.max(0,Math.min(canvas.width-player.w,player.x));spawn-=dt;if(spawn<=0){const hazard=Math.random()<.24;objects.push({x:Math.random()*(canvas.width-34),y:-40,r:17,hazard,speed:170+(session.durationSeconds-remaining)*5+Math.random()*90});spawn=Math.max(.18,.62-(session.durationSeconds-remaining)*.008)};objects.forEach(o=>o.y+=o.speed*dt);for(const o of objects){if(o.y+o.r>player.y&&o.y-o.r<player.y+player.h&&o.x+o.r>player.x&&o.x-o.r<player.x+player.w){o.dead=true;if(o.hazard){lives--;streak=0;mult=1;$("#dropLives").textContent=lives}else{catches++;streak++;mult=Math.min(6,1+Math.floor(streak/6));score+=100*mult;$("#dropScore").textContent=score}}if(o.y>canvas.height+50)o.dead=true}objects=objects.filter(o=>!o.dead);ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#67e8f9";ctx.fillRect(player.x,player.y,player.w,player.h);ctx.fillStyle="#22d3ee";ctx.fillRect(player.x+12,player.y-10,player.w-24,12);for(const o of objects){ctx.beginPath();ctx.arc(o.x,o.y,o.r,0,Math.PI*2);ctx.fillStyle=o.hazard?"#fb7185":"#fbbf24";ctx.fill();ctx.fillStyle="#07101e";ctx.font="bold 18px sans-serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(o.hazard?"!":"$",o.x,o.y)}if(lives<=0){finish()}else raf=requestAnimationFrame(loop)};
+        let finished=false;const finish=async()=>{if(finished)return;finished=true;cleanup();$("#modal").innerHTML=`${modalHead("Drop Zone complete")}<div class="result-box"><div class="score-big">${fmt(score)}</div><p>${catches} catches · ${lives} lives left</p><button class="btn primary" data-action="close-modal">Done</button></div>`;await claimGame(session.sessionId,score,{catches,lives});};raf=requestAnimationFrame(loop);timer=setInterval(()=>{remaining--;if($("#dropTime"))$("#dropTime").textContent=remaining;if(remaining<=0)finish()},1000);
+      } catch(e){toast(friendlyError(e),"bad");closeModal();}
+    }
+
+    document.addEventListener("click",async event=>{
+      const el=event.target.closest("[data-action]");if(!el)return;const action=el.dataset.action;
+      try {
+        if(action==="route"){state.route=el.dataset.route;$("#drawer").classList.remove("open");render();window.scrollTo({top:0,behavior:"smooth"})}
+        if(action==="open-drawer")$("#drawer").classList.add("open");
+        if(action==="close-drawer")$("#drawer").classList.remove("open");
+        if(action==="close-modal")closeModal();
+        if(action==="card-detail")openCardDetail(el.dataset.itemId,el.dataset.cardId);
+        if(action==="claim-daily"){setButtonBusy(el,true);const r=await call("claimDailyReward");toast(`Daily reward: ${r.amount} coins.`,"good");setButtonBusy(el,false)}
+        if(action==="open-pack"){if(!confirm("Spend coins and open this pack?"))return;setButtonBusy(el,true,"Opening…");const r=await call("openPack",{packId:el.dataset.packId,transactionId:uuid()});await revealPack(r);setButtonBusy(el,false)}
+        if(action==="toggle-favourite"||action==="toggle-lock"){const item=state.inventory.find(i=>i.itemId===el.dataset.itemId);if(!item)return;const field=action==="toggle-favourite"?"favourite":"locked";await updateDoc(doc(db,"users",state.user.uid,"inventory",item.itemId),{[field]:!item[field]});closeModal();toast(`${field==="favourite"?"Favourite":"Lock"} updated.`,"good")}
+        if(action==="sell-card")openSell(el.dataset.itemId);
+        if(action==="auction-card")openAuction(el.dataset.itemId);
+        if(action==="buy-listing"){if(!confirm("Buy this card?"))return;setButtonBusy(el,true);await call("buyListing",{listingId:el.dataset.listingId,transactionId:uuid()});toast("Card purchased.","good");setButtonBusy(el,false)}
+        if(action==="cancel-listing"){if(!confirm("Cancel this listing?"))return;await call("cancelListing",{listingId:el.dataset.listingId});toast("Listing cancelled.","good")}
+        if(action==="bid-auction")openBid(el.dataset.auctionId);
+        if(action==="settle-auction"){await call("settleAuction",{auctionId:el.dataset.auctionId});toast("Auction status refreshed.","good")}
+        if(action==="cancel-auction"){if(!confirm("Cancel this auction?"))return;await call("cancelAuction",{auctionId:el.dataset.auctionId});toast("Auction cancelled.","good")}
+        if(action==="new-trade")openTrade("",el.dataset.otherUid||"");
+        if(action==="trade-detail")openTrade(el.dataset.tradeId);
+        if(action==="confirm-trade"){setButtonBusy(el,true);const r=await call("confirmTrade",{tradeId:el.dataset.tradeId});toast(r.complete?"Trade completed.":"Your side is confirmed.","good");closeModal()}
+        if(action==="cancel-trade"){if(!confirm("Cancel this trade and release all items?"))return;await call("cancelTrade",{tradeId:el.dataset.tradeId});closeModal();toast("Trade cancelled.","good")}
+        if(action==="start-game")startGame(el.dataset.game);
+        if(action==="memory-difficulty")runMemoryGame(el.dataset.difficulty);
+        if(action==="respond-friend"){await call("respondFriendRequest",{requestId:el.dataset.requestId,accept:el.dataset.accept==="true"});toast(el.dataset.accept==="true"?"Friend added.":"Request declined.","good")}
+        if(action==="remove-friend"){if(!confirm("Remove this friend?"))return;await call("removeFriend",{otherUid:el.dataset.otherUid});toast("Friend removed.","good")}
+        if(action==="cancel-friend-request"){await call("cancelFriendRequest",{requestId:el.dataset.requestId});toast("Friend request cancelled.","good")}
+        if(action==="block-user"){if(!confirm("Block this player? This also removes the friendship."))return;await call("blockUser",{otherUid:el.dataset.otherUid});toast("Player blocked.","good")}
+        if(action==="unblock-user"){await call("unblockUser",{otherUid:el.dataset.otherUid});toast("Player unblocked.","good")}
+        if(action==="view-profile"){const p=state.publicProfiles.get(el.dataset.userId);if(p)openModal(`${modalHead(p.displayName||p.username)}<div class="profile-hero">${profileAvatar(p,"profile-avatar")}<h2>${esc(p.displayName||p.username)}</h2><p>@${esc(p.username||"")}</p><p style="margin-top:14px">${esc(p.bio||"No biography.")}</p><div class="stat-grid" style="margin-top:16px"><div class="stat"><b>${fmt(p.totalCards)}</b><span>Cards</span></div><div class="stat"><b>${fmt(p.friendCount)}</b><span>Friends</span></div></div></div>`) }
+        if(action==="read-notification"){await updateDoc(doc(db,"users",state.user.uid,"notifications",el.dataset.notificationId),{read:true})}
+        if(action==="mark-all-read"){const batch=writeBatch(db);state.notifications.filter(n=>!n.read).forEach(n=>batch.update(doc(db,"users",state.user.uid,"notifications",n.id),{read:true}));await batch.commit();toast("Notifications marked as read.","good")}
+        if(action==="edit-profile")openProfileEdit();
+        if(action==="set-theme"){const theme=el.dataset.theme;const batch=writeBatch(db);batch.update(doc(db,"users",state.user.uid),{theme});await batch.commit();}
+        if(action==="claim-admin"){openModal(`${modalHead("Administrator access")}<form id="adminClaimForm" class="form-grid"><div class="field"><label>Administrator password</label><input name="password" type="password" required autocomplete="off"></div><button class="btn primary">Verify securely</button></form>`)}
+        if(action==="logout"){await signOut(auth)}
+        if(action==="admin-tab"){state.adminTab=el.dataset.tab;render()}
+        if(action==="init-rarities"){setButtonBusy(el,true);await call("initialiseRarities");toast("All 15 rarity slots are ready.","good");setButtonBusy(el,false)}
+        if(action==="admin-rarity-form")openAdminRarity(Number(el.dataset.rank));
+        if(action==="admin-card-form")openAdminCard(el.dataset.cardId||"");
+        if(action==="admin-duplicate-card")openAdminCard(el.dataset.cardId,true);
+        if(action==="admin-delete-card"){if(!confirm("Delete this card definition? Owned cards prevent deletion."))return;await call("adminDeleteCard",{cardId:el.dataset.cardId});toast("Card deleted.","good")}
+        if(action==="admin-pack-form")openAdminPack(el.dataset.packId||"");
+        if(action==="admin-delete-pack"){if(!confirm("Delete this pack?"))return;await call("adminDeletePack",{packId:el.dataset.packId});toast("Pack deleted.","good")}
+      } catch(error){console.error(error);toast(friendlyError(error),"bad");setButtonBusy(el,false)}
+    });
+
+    let filterRenderTimer;
+    document.addEventListener("input",event=>{
+      const input=event.target; const id=input.id; let handled=true;
+      if(id==="collectionSearch")state.filters.collectionSearch=input.value;
+      else if(id==="marketSearch")state.filters.marketSearch=input.value;
+      else if(id==="auctionSearch")state.filters.auctionSearch=input.value;
+      else handled=false;
+      if(handled){const cursor=input.selectionStart;clearTimeout(filterRenderTimer);filterRenderTimer=setTimeout(()=>{render();const replacement=document.getElementById(id);if(replacement){replacement.focus();try{replacement.setSelectionRange(cursor,cursor)}catch{}}},120);}
+    });
+    document.addEventListener("change",event=>{
+      if(event.target.id==="collectionRarity"){state.filters.rarity=event.target.value;render()}
+      if(event.target.id==="collectionSort"){state.filters.sort=event.target.value;render()}
+    });
+
+    document.addEventListener("submit",async event=>{
+      const form=event.target;event.preventDefault();const button=form.querySelector("button[type=submit],button:not([type])");const data=new FormData(form);
+      try {
+        setButtonBusy(button,true);
+        if(form.id==="loginForm"){const r=await call("loginWithUsername",{username:data.get("username"),password:data.get("password")});await signInWithCustomToken(auth,r.token)}
+        if(form.id==="registerForm"){registrationInProgress=true;const credential=await createUserWithEmailAndPassword(auth,String(data.get("email")).trim(),String(data.get("password")));try{await call("registerAccount",{username:data.get("username"),displayName:data.get("displayName")});toast("Account created.","good");registrationInProgress=false}catch(error){registrationInProgress=false;await deleteUser(credential.user).catch(()=>{});throw error}}
+        if(form.id==="recoverForm"){await sendPasswordResetEmail(auth,String(data.get("email")).trim());toast("Password reset email sent.","good")}
+        if(form.id==="sellForm"){await call("createListing",{itemId:data.get("itemId"),price:Number(data.get("price"))});closeModal();toast("Card listed.","good")}
+        if(form.id==="auctionForm"){await call("createAuction",{itemId:data.get("itemId"),startingBid:Number(data.get("startingBid")),durationHours:Number(data.get("durationHours"))});closeModal();toast("Auction started.","good")}
+        if(form.id==="bidForm"){await call("placeBid",{auctionId:data.get("auctionId"),amount:Number(data.get("amount"))});closeModal();toast("Bid placed.","good")}
+        if(form.id==="tradeForm"){const tradeId=data.get("tradeId"),itemIds=data.getAll("itemIds"),coins=Number(data.get("coins")||0);if(tradeId)await call("updateTradeOffer",{tradeId,itemIds,coins});else await call("createTrade",{otherUid:data.get("otherUid"),itemIds,coins});closeModal();toast(tradeId?"Offer updated.":"Trade sent.","good")}
+        if(form.id==="friendSearchForm"){const result=$("#friendSearchResult");const p=await profileByUsername(data.get("username"));if(!p)result.innerHTML=`<p class="muted">No player found.</p>`;else if(p.id===state.user.uid)result.innerHTML=`<p class="muted">That is your profile.</p>`;else result.innerHTML=`<div class="list-row">${profileAvatar(p)}<div class="grow"><h3>${esc(p.displayName)}</h3><p>@${esc(p.username)} · ${fmt(p.totalCards)} cards</p></div><div class="row-actions"><button class="btn small ghost" type="button" data-action="view-profile" data-user-id="${p.id}">Profile</button><button class="btn small danger" type="button" data-action="block-user" data-other-uid="${p.id}">Block</button><button class="btn small primary" type="button" id="sendFoundFriend">Add friend</button></div></div>`,$("#sendFoundFriend").onclick=async()=>{try{await call("sendFriendRequest",{toUid:p.id});toast("Friend request sent.","good");result.innerHTML=""}catch(e){toast(friendlyError(e),"bad")}}}
+        if(form.id==="profileForm"){const showcase=data.getAll("showcase").slice(0,6);let avatarUrl=state.profile.avatarUrl||"";const file=data.get("avatar");if(file?.size)avatarUrl=await uploadImage(file,"profileImages");const payload={displayName:String(data.get("displayName")).trim().slice(0,40),bio:String(data.get("bio")).trim().slice(0,300),avatarUrl,showcase,lastActiveAt:serverTimestamp()};const batch=writeBatch(db);batch.update(doc(db,"users",state.user.uid),payload);batch.update(doc(db,"publicProfiles",state.user.uid),payload);await batch.commit();closeModal();toast("Profile saved.","good")}
+        if(form.id==="adminClaimForm"){await call("claimAdminRole",{password:data.get("password")});await state.user.getIdToken(true);const token=await state.user.getIdTokenResult();state.admin=token.claims.admin===true;closeModal();toast("Administrator access enabled.","good");await startListeners();state.route="admin";render()}
+        if(form.id==="adminRarityForm"){await call("adminSaveRarity",{rank:Number(data.get("rank")),name:data.get("name"),colour:data.get("colour"),textColour:data.get("textColour"),border:data.get("border"),icon:data.get("icon"),glow:Number(data.get("glow")),animation:data.get("animation"),weight:Number(data.get("weight")),backgroundEffect:data.get("backgroundEffect")});closeModal();toast(`Rarity ${data.get("rank")} saved.`,"good")}
+        if(form.id==="adminCardForm"){let imageUrl=data.get("imageUrl")||"";const file=data.get("image");if(file?.size)imageUrl=await uploadImage(file,"cardImages");let stats={};const statsRaw=String(data.get("statsJson")||"").trim();if(statsRaw){try{stats=JSON.parse(statsRaw)}catch{throw new Error("Statistics must be a valid JSON object.")}}await call("adminSaveCard",{id:data.get("id"),name:data.get("name"),imageUrl,description:data.get("description"),rarityRank:Number(data.get("rarityRank")),category:data.get("category"),series:data.get("series"),cardNumber:data.get("cardNumber"),releaseDate:data.get("releaseDate"),supplyLimit:Number(data.get("supplyLimit")),estimatedValue:Number(data.get("estimatedValue")),tags:String(data.get("tags")||"").split(",").map(x=>x.trim()).filter(Boolean),stats,published:data.has("published"),tradable:data.has("tradable"),sellable:data.has("sellable"),auctionable:data.has("auctionable")});closeModal();toast("Card saved.","good")}
+        if(form.id==="adminPackForm"){let imageUrl=data.get("imageUrl")||"";const file=data.get("image");if(file?.size)imageUrl=await uploadImage(file,"packImages");const rarityWeights={};for(let rank=1;rank<=15;rank++)rarityWeights[String(rank)]=Number(data.get(`rarityWeight_${rank}`));await call("adminSavePack",{id:data.get("id"),name:data.get("name"),imageUrl,description:data.get("description"),price:Number(data.get("price")),count:Number(data.get("count")),minGuaranteedRank:Number(data.get("minGuaranteedRank")),purchaseLimit:Number(data.get("purchaseLimit")),published:data.has("published"),cardIds:data.getAll("cardIds"),rarityWeights});closeModal();toast("Pack saved.","good")}
+        if(form.id==="adminSettingsForm"){await call("adminSaveGameSettings",{marketFeePercent:Number(data.get("marketFeePercent")),dailyGameCap:Number(data.get("dailyGameCap")),maxGameReward:Number(data.get("maxGameReward")),scorePerCoin:Number(data.get("scorePerCoin")),dailyLoginReward:Number(data.get("dailyLoginReward"))});toast("Economy settings saved.","good")}
+        if(form.id==="adminCoinsForm"){const p=await profileByUsername(data.get("username"));if(!p)throw new Error("Player not found.");await call("adminAwardCoins",{targetUid:p.id,amount:Number(data.get("amount"))});toast("Coin balance adjusted.","good");form.reset()}
+        if(form.id==="adminCardAwardForm"){const p=await profileByUsername(data.get("username"));if(!p)throw new Error("Player not found.");await call("adminAwardCard",{targetUid:p.id,cardId:data.get("cardId")});toast("Card awarded.","good");form.reset()}
+        if(form.id==="adminModerationForm"){const p=await profileByUsername(data.get("username"));if(!p)throw new Error("Player not found.");const submitter=event.submitter;await call("adminSetSuspended",{targetUid:p.id,suspended:submitter?.value==="suspend"});toast(submitter?.value==="suspend"?"Player suspended.":"Player restored.","good")}
+        if(form.id==="adminAnnouncementForm"){await call("adminAnnouncement",{title:data.get("title"),body:data.get("body")});toast("Announcement published.","good");form.reset()}
+      } catch(error){console.error(error);toast(friendlyError(error),"bad")} finally {setButtonBusy(button,false)}
+    });
+
+    $$("[data-auth-tab]").forEach(button=>button.addEventListener("click",()=>{$$("[data-auth-tab]").forEach(b=>b.classList.toggle("active",b===button));$("#loginForm").classList.toggle("hidden",button.dataset.authTab!=="login");$("#registerForm").classList.toggle("hidden",button.dataset.authTab!=="register");$("#recoverForm").classList.toggle("hidden",button.dataset.authTab!=="recover")}));
+    window.addEventListener("online",()=>{$("#onlineDot").classList.remove("off");toast("Back online.","good")});
+    window.addEventListener("offline",()=>{$("#onlineDot").classList.add("off");toast("You are offline. Secure actions are paused.","bad")});
+    setInterval(()=>{if(state.route==="auctions"&&state.user)render()},1000);
+
+    async function boot() {
+      if(!configured){showLoading(false);$("#setupScreen").classList.remove("hidden");return;}
+      app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);functions=getFunctions(app,"us-central1");storage=getStorage(app);await setPersistence(auth,browserLocalPersistence);
+      onAuthStateChanged(auth,async user=>{
+        showLoading(true);clearListeners();state.user=user;state.profile=null;
+        if(!user){state.admin=false;state.cards=new Map();state.inventory=[];$("#appShell").classList.add("hidden");$("#bottomNav").classList.add("hidden");$("#authScreen").classList.remove("hidden");showLoading(false);return;}
+        $("#authScreen").classList.add("hidden");
+        try{const token=await user.getIdTokenResult();state.admin=token.claims.admin===true;let snap=await getDoc(doc(db,"users",user.uid));if(!snap.exists()&&registrationInProgress){for(let i=0;i<24&&!snap.exists();i++){await new Promise(r=>setTimeout(r,250));snap=await getDoc(doc(db,"users",user.uid));}}if(!snap.exists()){toast("Finish creating your account profile.","bad");await signOut(auth);return;}state.profile={id:snap.id,...snap.data()};$("#appShell").classList.remove("hidden");$("#bottomNav").classList.remove("hidden");await startListeners();render();}catch(error){toast(friendlyError(error),"bad");console.error(error)}finally{showLoading(false)}
+      });
+    }
+    boot();
+  </script>
+</body>
+</html>
